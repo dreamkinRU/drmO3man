@@ -4,11 +4,11 @@ const types=["Default","Noread","DelSource","MaxRecirc","InvalidStatuses"];
 const seedChutes=[{name:"A-01",type:"Default",note:"",linked:true},{name:"A-02",type:"Default",note:"",linked:false},{name:"A-03",type:"Noread",note:"",linked:false}];
 let chutes=seedChutes.map(x=>({...x})),candidate=null,selected=null;
 let cells=[{id:"C-01",kind:"transition",dest:"Аллея Б"},{id:"C-02",kind:"dispatch",dest:"Направление СУС 01"}],cellSelected="C-01";
-const defs=[["xlsx","XLSX → шуты"],["mix","Редактор MIX"],["direct","Прямой поток"],["returns","Возвратный поток"]];
+const defs=[["xlsx","XLSX → шуты"],["mix","Редактор MIX"],["direct","Прямой поток"],["returns","Возвратный поток"],["gut","GUT: модели"],["straight","Выпрямление"]];
 function node(tag,parent,text,attrs={}){const e=D.createElement(tag);if(text!==undefined)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e}
 function svg(tag,parent,attrs={},text){const e=D.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;parent.append(e);return e}
 function begin(title,source){root.replaceChildren();const section=node("section",root);node("h2",section,title);node("p",section,"Источник: "+source,{class:"source"});return section}
-function activate(id){for(const b of tabs.children)b.setAttribute("aria-current",b.dataset.tab===id?"page":"false");if(id==="xlsx")viewXlsx();if(id==="mix")viewMix();if(id==="direct"||id==="returns")viewFlow(id)}
+function activate(id){for(const b of tabs.children)b.setAttribute("aria-current",b.dataset.tab===id?"page":"false");if(id==="xlsx")viewXlsx();if(id==="mix")viewMix();if(id==="direct"||id==="returns")viewFlow(id);if(id==="gut")viewGut();if(id==="straight")viewStraight()}
 for(const [id,title] of defs){const b=node("button",tabs,title,{"data-tab":id});b.onclick=()=>{history.pushState(null,"","#"+id);activate(id)}}
 window.onpopstate=()=>activate(defs.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):"xlsx");
 function validateRows(rows){if(!rows.length)return {errors:["Файл не содержит строк шутов"]};
