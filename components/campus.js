@@ -1,7 +1,7 @@
 "use strict";
 (function(){
 const d=document,nav=d.getElementById("siteNav"),view=d.getElementById("view"),title=d.getElementById("pageTitle"),summary=d.getElementById("progressSummary");
-const sections=[["knowledge","Справочник технолога"],["home","Практикумы"],["facts","Факты"],["entities","Сущности"],["procedures","Инструкции"],["sources","Источники"],["gaps","Пробелы"],["trainer","Тренажёр знаний"],["sus","СУС"],["scan","Scan it"],["topology","Топология и МУС"],["flows","Потоки"],["advanced","XLSX / MIX / GUT"],["network","Глобальный граф"],["exam","Аттестация"]];
+const sections=[["dashboard","Главная"],["knowledge","Справочник технолога"],["terms","Термины и сокращения"],["faq","FAQ"],["directories","Другие справочники"],["facts","Факты"],["entities","Сущности"],["procedures","Инструкции"],["sources","Источники"],["gaps","Пробелы"],["home","Практикумы"],["trainer","Тренажёр знаний"],["sus","СУС"],["scan","Scan it"],["topology","МУС"],["flows","Потоки"],["advanced","XLSX / MIX / GUT"],["network","Граф связей"],["exam","Аттестация"]];
 const standalone={sus:"sus/index.html",scan:"sus/scan-it.html",topology:"topology.html",flows:"flows.html",advanced:"advanced.html"};
 const lazy={
  sus:{html:"sus/index.html",scripts:["../components/sus-scenarios.js"]},
@@ -11,23 +11,57 @@ const lazy={
  advanced:{html:"advanced.html",scripts:["../components/advanced-scenarios.js","../components/advanced-workbench.js"]}
 };
 const quickNav=d.getElementById("quickNav"),buildInfo=window.OZON_BUILD_INFO||{};
-const quickSections=["knowledge","facts","procedures","network","sources","gaps","trainer","home","advanced"];
+const quickSections=["sus","topology","scan","flows","network"];
 let token=0,activeCleanup=null,searchTerm="",category="",sourceFilter="";
-function footer(){const db=window.OZON_KB,section=route()[0];const set=(id,value)=>{const node=d.getElementById(id);if(node)node.textContent=value};set("footerPage","Раздел: "+sections.find(x=>x[0]===section)[1]);set("footerCounts","Знания: "+db.facts.length+" фактов · "+db.procedures.length+" инструкций");set("footerVersion","База v"+db.manifest.version+" · интерфейс "+(buildInfo.version||"dev"));set("footerBuild",buildInfo.builtAt?"Сборка: "+new Date(buildInfo.builtAt).toLocaleString("ru-RU"):"Сборка: неизвестна");const clock=()=>set("footerClock","Сейчас: "+new Date().toLocaleString("ru-RU"));clock();return clock}
-const updateClock=footer();setInterval(()=>{if(!d.hidden)updateClock()},30000);
+const db=window.OZON_KB;
+const icons={dashboard:"⌂",knowledge:"▤",terms:"А-Я",faq:"?",directories:"▱",facts:"▤",entities:"◇",procedures:"≡",sources:"◫",gaps:"!",home:"▦",trainer:"✧",sus:"⚙",scan:"▥",topology:"⬡",flows:"⑂",advanced:"▣",network:"⑂",exam:"◈"};
 function el(tag,into,txt,cls){const x=d.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;into.append(x);return x}
 function btn(into,txt,fn,cls){const x=el("button",into,txt,cls||"ghost");x.type="button";x.onclick=fn;return x}
+function counts(){return [["Факты",db.facts.length,"facts"],["Сущности",db.entities.length,"entities"],["Инструкции",db.procedures.length,"procedures"],["Связи",db.relations.length,"network"]]}
+function trainingStats(){const x=OZON_PROGRESS.get();const done=(x.straight.completed?1:0)+(x.assessment.passed?1:0);return {done,total:2,percent:Math.round(100*done/2)}}
+function stamp(t){return new Date(t).toLocaleString("ru-RU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
+function footer(){const section=route()[0];const set=(id,value)=>{const n=d.getElementById(id);if(n)n.textContent=value};
+const c=counts(),s=trainingStats();
+set("footerPage","Раздел: "+sections.find(x=>x[0]===section)[1]);set("footerCounts",c.map(([name,value])=>name[0]+":"+value).join(" · "));
+set("footerVersion","UI "+(buildInfo.version||"dev")+" · KB "+db.manifest.version+" · Git "+(buildInfo.revision?buildInfo.revision.slice(0,7):"—"));
+set("footerBuild",buildInfo.kind==="artifact-build"&&buildInfo.builtAt?"Сборка: "+stamp(buildInfo.builtAt)+" UTC":"Сборка: нет подтверждённого времени");
+set("footerTraining","Прогресс: "+s.percent+"% ("+s.done+"/"+s.total+")");
+const clock=()=>set("footerClock",stamp(new Date()));clock();return clock}
+const updateClock=footer();setInterval(()=>{if(!d.hidden)updateClock()},1000);
 function progress(){const x=OZON_PROGRESS.get();summary.textContent="Выпрямление: "+(x.straight.completed?"завершено":x.straight.applied?"постконтроль":"не завершено")+" · Аттестация: "+(x.assessment.passed?"PASS":"не пройдена")}
-function route(){let s=decodeURIComponent(location.hash.slice(1)||"knowledge");if(s.startsWith("advanced/"))return ["advanced",s.slice(9)];if(s.startsWith("flows/"))return ["flows",s.slice(6)];if(sections.some(x=>x[0]===s))return [s,""];return ["knowledge",""]}
+function route(){let s=decodeURIComponent(location.hash.slice(1)||"dashboard");if(s.startsWith("advanced/"))return ["advanced",s.slice(9)];if(s.startsWith("flows/"))return ["flows",s.slice(6)];if(sections.some(x=>x[0]===s))return [s,""];return ["dashboard",""]}
 function change(id,tab){const [from]=route();if(from!==id){searchTerm="";category="";if(id!=="facts")sourceFilter=""}history.pushState(null,"","#"+id+(tab?"/"+tab:""));activate()}
 function clean(){token++;if(activeCleanup){try{activeCleanup()}catch(e){console.error(e)}activeCleanup=null}window.onpopstate=null;window.onhashchange=null;view.replaceChildren()}
-function activate(){const [id,tab]=route();clean();for(const n of nav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");title.textContent=sections.find(x=>x[0]===id)[1];progress();footer();for(const n of quickNav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");
- if(lazy[id]){mount(id,tab,token);return}if(id==="network")return network();if(id==="exam")return exam();if(id==="trainer")return trainer();if(["knowledge","facts","entities","procedures","sources","gaps"].includes(id))return knowledge(id);home()}
-for(const [id,name] of sections){const x=btn(nav,name,()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"navitem");x.dataset.section=id}
-for(const id of quickSections){const name=id==="network"?"Граф потоков":id==="advanced"?"XLSX / MIX / GUT":sections.find(x=>x[0]===id)[1];const b=btn(quickNav,name,()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"quickItem");b.dataset.section=id}
-d.getElementById("brandHome").onclick=()=>{change("knowledge");nav.classList.remove("open");menu.setAttribute("aria-expanded","false")};
-const menu=d.getElementById("menuToggle");menu.onclick=()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open))};
+function activate(){const [id,tab]=route();clean();for(const n of nav.querySelectorAll("[data-section]"))n.setAttribute("aria-current",n.dataset.section===id?"page":"false");
+const brand=d.getElementById("brandHome");brand.setAttribute("aria-current",id==="dashboard"?"page":"false");title.textContent=id==="dashboard"?"Панель управления":sections.find(x=>x[0]===id)[1];d.getElementById("sectionSubtitle").textContent=id==="dashboard"?"База знаний и обучение технологов":"База знаний · учебные модели · проверенные источники";
+progress();footer();for(const n of quickNav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");
+ if(lazy[id]){mount(id,tab,token);return}if(id==="dashboard")return dashboard();if(id==="terms")return terms();if(id==="faq")return faq();if(id==="directories")return directories();if(id==="network")return network();if(id==="exam")return exam();if(id==="trainer")return trainer();if(["knowledge","facts","entities","procedures","sources","gaps"].includes(id))return knowledge(id);home()}
+const railItems=["knowledge","terms","faq","directories","facts","network","home","exam"];
+for(const id of railItems){const name=sections.find(x=>x[0]===id)[1];const x=btn(nav,icons[id],()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"navitem");x.dataset.section=id;x.setAttribute("aria-label",name);x.title=name}
+for(const id of quickSections){const b=btn(quickNav,sections.find(x=>x[0]===id)[1],()=>change(id),"quickItem");b.dataset.section=id}
+const menu=d.getElementById("menuToggle");
+d.getElementById("brandHome").onclick=()=>change("dashboard");
+menu.onclick=()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));d.body.classList.toggle("railOpen",open)};
+d.getElementById("themeToggle").onclick=()=>{const next=d.documentElement.dataset.theme==="light"?"dark":"light";d.documentElement.dataset.theme=next;try{localStorage.setItem("drmlt.theme",next)}catch(e){}d.getElementById("themeToggle").setAttribute("aria-label",next==="light"?"Переключить на тёмную тему":"Переключить на светлую тему")};
+try{d.documentElement.dataset.theme=localStorage.getItem("drmlt.theme")==="light"?"light":"dark"}catch(e){d.documentElement.dataset.theme="dark"}
 window.addEventListener("popstate",activate);window.addEventListener("hashchange",activate);
+function linkCard(into,id,heading,detail,icon){const b=btn(into,"",()=>change(id),"dashboardLink");el("span",b,icon,"dashboardIcon");const words=el("span",b);el("strong",words,heading);el("small",words,detail);el("span",b,"›","dashboardArrow");return b}
+function dashboard(){const root=el("div",view);root.id="dashboardPane";
+const search=el("div",root);search.className="dashboardSearch";const field=el("input",search);field.type="search";field.id="globalSearch";field.placeholder="Глобальный поиск по всем разделам…";field.setAttribute("aria-label","Глобальный поиск");const output=el("div",root);output.id="globalSearchResults";output.hidden=true;
+const entries=[...db.facts.map(x=>({text:x.id+" "+x.text,id:"facts"})),...db.entities.map(x=>({text:x.id+" "+x.name,id:"entities"})),...db.procedures.map(x=>({text:x.id+" "+x.name,id:"procedures"})),...db.sources.map(x=>({text:x.id+" "+x.title,id:"sources"}))];
+field.oninput=()=>{const q=field.value.trim().toLocaleLowerCase("ru");output.replaceChildren();output.hidden=!q;if(!q)return;for(const e of entries.filter(x=>x.text.toLocaleLowerCase("ru").includes(q)).slice(0,8))btn(output,e.text,()=>{searchTerm=q;change(e.id)},"searchResult");if(!output.children.length)el("p",output,"Совпадений нет","hint")};
+const stats=el("div",root);stats.className="dashboardStats";for(const [name,value,id] of counts()){const b=btn(stats,"",()=>change(id),"statCard");el("strong",b,String(value));el("span",b,name)}
+const heading=(text,link)=>{const h=el("div",root);h.className="dashboardHeading";el("h2",h,text);if(link)btn(h,"Все разделы →",()=>change("knowledge"),"headingLink")};
+heading("Рабочие инструменты",true);const work=el("div",root);work.className="dashboardTools";
+for(const x of [["sus","СУС","Настройка сортировки","⚙"],["topology","МУС","Топология склада","⬡"],["scan","Scan it","Обработка отправлений","▥"],["flows","Потоки","Маршруты сортировки","⑂"],["procedures","Инструкции","Порядок действий","▤"],["network","Граф связей","Логистические сущности","◇"]])linkCard(work,...x);
+heading("Справочники");const refs=el("div",root);refs.className="dashboardReferences";
+for(const x of [["knowledge","Справочник технолога","Рабочие знания","▤"],["terms","Термины","И сокращения","А-Я"],["faq","FAQ","Частые вопросы","?"],["directories","Другие","Справочники","▱"]])linkCard(refs,...x);
+const row=el("div",root);row.className="dashboardTwins";const learn=el("section",row);learn.className="dashboardPanel";el("h2",learn,"Учебный процесс");const st=trainingStats(),visual=el("div",learn);visual.className="trainingViz";const ring=el("div",visual,st.percent+"%","progressRing");ring.style.setProperty("--progress",String(st.percent));const text=el("div",visual);el("span",text,"Прогресс");el("strong",text,st.done+" из "+st.total+" контрольных этапов");btn(learn,"Продолжить обучение →",()=>change("home"),"dashboardAction");
+const overview=el("section",row);overview.className="dashboardPanel";el("h2",overview,"Статистика базы");for(const [name,count] of counts()){const r=el("div",overview);r.className="statLine";el("span",r,name);el("strong",r,String(count))}
+const recent=el("section",root);recent.className="dashboardPanel dashboardRecent";el("h2",recent,"Последние материалы");el("p",recent,"История открытых материалов пока не ведётся; ниже доступна подтверждённая инструкция.","hint");linkCard(recent,"procedures",db.procedures[0].name,"Инструкция · "+db.procedures[0].id,"▤")}
+function terms(){const s=el("section",view);el("h3",s,"Термины и сокращения");el("p",s,"Список сформирован только из имеющихся записей базы знаний; неподтверждённые определения не добавлены.","hint");const terms=[...db.entities.filter(e=>/УШК|СУС|МУС|Шут|Постинг|АХ|Гут|GUT/.test(e.name)).map(e=>e.name)];for(const name of new Set(terms)){const a=el("article",s);a.className="kbCard";el("strong",a,name);const facts=db.facts.filter(f=>f.text.toLowerCase().includes(name.toLowerCase()));el("p",a,facts.length?facts.slice(0,3).map(x=>x.text+" ("+x.id+")").join(" · "):"Определение требует проверки по источнику.")}}
+function faq(){const s=el("section",view);el("h3",s,"FAQ — частые вопросы");el("p",s,"Вопросы сформированы из существующих инструкций и пробелов; это не подтверждённая статистика обращений.","hint");for(const p of db.procedures.slice(0,5)){const a=el("article",s);a.className="kbCard";el("strong",a,"Как выполнить «"+p.name+"»?");el("p",a,p.steps.join(" → "));el("small",a,p.source+" · "+p.id)}for(const g of db.gaps){const a=el("article",s);a.className="kbCard";el("strong",a,g.question);el("p",a,"Ответ ещё не подтверждён: "+g.id)}}
+function directories(){const s=el("section",view);el("h3",s,"Другие справочники");el("p",s,"Тематические материалы из существующих источников, без дублирования фактов.","hint");for(const x of db.sources){const a=el("article",s);a.className="kbCard";el("strong",a,x.title);el("small",a,x.id+" · "+(x.pages?x.pages+" страниц":"экспертный источник"));btn(a,"Открыть источник",()=>{searchTerm=x.id;change("sources")})}}
 function home(){const s=el("section",view);el("h3",s,"Выберите рабочую задачу");el("p",s,"База знаний и учебные практикумы работают в одном приложении. Все изменения — только в браузере.");const a=el("div",s);a.className="actions";for(const [id,name] of sections.slice(1))btn(a,name,()=>change(id),"action");const p=el("section",view);el("h3",p,"Локальный прогресс");el("p",p,OZON_PROGRESS.storageAvailable()?"Состояние сохраняется в этом браузере.":"Хранилище браузера недоступно: прогресс может не сохраняться.","hint");btn(p,"Сбросить учебный прогресс",()=>{if(confirm("Сбросить результаты выпрямления и аттестации?")){OZON_PROGRESS.reset();activate()}})}
 function knowledge(id){
  const db=window.OZON_KB;const s=el("section",view);s.id="knowledgePane";
