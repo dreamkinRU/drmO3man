@@ -11,7 +11,7 @@ const lazy={
  advanced:{html:"advanced.html",scripts:["../components/advanced-scenarios.js","../components/advanced-workbench.js"]}
 };
 const quickNav=d.getElementById("quickNav"),buildInfo=window.OZON_BUILD_INFO||{};
-const quickSections=["sus","topology","scan","flows","network","advanced"];
+const quickSections=["sus","topology","scan","flows","network"];
 let token=0,activeCleanup=null,searchTerm="",category="",sourceFilter="";
 const db=window.OZON_KB;
 const icons={dashboard:"⌂",knowledge:"▤",terms:"А-Я",faq:"?",directories:"▱",facts:"▤",entities:"◇",procedures:"≡",sources:"◫",gaps:"!",home:"▦",trainer:"✧",sus:"⚙",scan:"▥",topology:"⬡",flows:"⑂",advanced:"▣",network:"⑂",exam:"◈"};
@@ -21,12 +21,21 @@ function counts(){return [["Факты",db.facts.length,"facts"],["Сущнос�
 function trainingStats(){const x=OZON_PROGRESS.get();const done=(x.straight.completed?1:0)+(x.assessment.passed?1:0);return {done,total:2,percent:Math.round(100*done/2)}}
 function stamp(t){return new Date(t).toLocaleString("ru-RU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
 function footer(){const section=route()[0];const set=(id,value)=>{const n=d.getElementById(id);if(n)n.textContent=value};
-const c=counts(),s=trainingStats();
+const c=counts(),s=trainingStats(),verified=/^[a-f0-9]{40}$/.test(buildInfo.revision||"")&&buildInfo.kind==="ci-checkout";
+const when=t=>t&&!Number.isNaN(Date.parse(t))?stamp(t):"не подтверждено";
+set("footerUiVersion","UI "+(buildInfo.version||"—"));set("footerKbVersion","KB "+(db.manifest.version||"—"));
+set("footerUiUpdated","Обновлён: "+when(buildInfo.uiUpdatedAt));
+set("footerKbUpdated","Обновлена: "+when(buildInfo.kbUpdatedAt));
+set("footerDataUpdated","Обновлены: "+when(buildInfo.kbUpdatedAt));
+set("footerDataState",verified?"Загружены":"Без сведений");
 set("footerPage","Раздел: "+sections.find(x=>x[0]===section)[1]);set("footerCounts",c.map(([name,value])=>name[0]+":"+value).join(" · "));
-set("footerVersion","UI "+(buildInfo.version||"dev")+" · KB "+db.manifest.version+" · Git "+(buildInfo.revision?buildInfo.revision.slice(0,7):"—"));const link=d.getElementById("footerGitLink");if(link){const verified=/^[a-f0-9]{40}$/.test(buildInfo.revision||"");link.hidden=!verified;if(verified){link.href="https://github.com/dreamkinRU/drmO3man/commit/"+buildInfo.revision;link.textContent="Открыть Git"}}
-set("footerBuild",buildInfo.kind==="ci-checkout"&&buildInfo.builtAt&&/^[0-9a-f]{40}$/.test(buildInfo.revision||"")?"CI checkout: "+stamp(buildInfo.builtAt)+" (локальное время)":"Сборка: нет подтверждённого времени");
+set("footerVersion","UI "+(buildInfo.version||"—")+" · KB "+db.manifest.version+" · Git "+(verified?buildInfo.revision.slice(0,7):"не подтверждён"));
+set("footerBuild",verified?"CI checkout: "+when(buildInfo.builtAt)+" (не время публикации)":"Время сборки: не подтверждено");
 set("footerTraining","Прогресс: "+s.percent+"% ("+s.done+"/"+s.total+")");
+const link=d.getElementById("footerGitLink");if(link){link.hidden=!verified;if(verified)link.href="https://github.com/dreamkinRU/drmO3man/commit/"+buildInfo.revision}
 const clock=()=>set("footerClock",stamp(new Date()));clock();return clock}
+const infoToggle=d.getElementById("footerInfoToggle"),infoDetail=d.getElementById("footerInfoDetail");
+infoToggle.onclick=()=>{infoDetail.hidden=!infoDetail.hidden;infoToggle.setAttribute("aria-expanded",String(!infoDetail.hidden))};
 const updateClock=footer();setInterval(()=>{if(!d.hidden)updateClock()},1000);
 function progress(){const x=OZON_PROGRESS.get();summary.textContent="Выпрямление: "+(x.straight.completed?"завершено":x.straight.applied?"постконтроль":"не завершено")+" · Аттестация: "+(x.assessment.passed?"PASS":"не пройдена")}
 function route(){let s=decodeURIComponent(location.hash.slice(1)||"dashboard");if(s.startsWith("advanced/"))return ["advanced",s.slice(9)];if(s.startsWith("flows/"))return ["flows",s.slice(6)];if(sections.some(x=>x[0]===s))return [s,""];return ["dashboard",""]}
@@ -55,14 +64,23 @@ field.oninput=()=>{const q=field.value.trim().toLocaleLowerCase("ru");output.rep
 headerSearch();
 function dashboard(){const root=el("div",view);root.id="dashboardPane";
 const stats=el("div",root);stats.className="dashboardStats";for(const [name,value,id] of counts()){const b=btn(stats,"",()=>change(id),"statCard");glyph(b,id);const words=el("div",b);el("strong",words,String(value));el("span",words,name)}
-const heading=(text,link)=>{const h=el("div",root);h.className="dashboardHeading";el("h2",h,text);if(link)btn(h,"Все разделы →",()=>change("knowledge"),"headingLink")};
+const heading=(text,link)=>{const h=el("div",root);h.className="dashboardHeading";el("h2",h,text);if(link)btn(h,"Все разделы →",()=>change("home"),"headingLink")};
 heading("Рабочие инструменты",true);const work=el("div",root);work.className="dashboardTools";
-for(const x of [["sus","СУС","Настройка СУС","⚙"],["topology","МУС","Топология склада","⬡"],["scan","Scan it","Сканирование","▥"],["flows","Потоки","Маршруты","⑂"],["procedures","Инструкции","Порядок действий","▤"],["network","Граф связей","Связи объектов","◇"]])linkCard(work,...x);
+for(const x of [["sus","СУС","Сортировка","⚙"],["topology","МУС","Топология склада","⬡"],["scan","Scan it","Обработка","▥"],["flows","Потоки","Маршруты","⑂"],["procedures","Инструкции","Порядок действий","▤"],["network","Граф связей","Логистика","◇"]])linkCard(work,...x);
 heading("Справочники");const refs=el("div",root);refs.className="dashboardReferences";
-for(const x of [["facts","Факты","База знаний","▤"],["terms","Термины","И сокращения","А-Я"],["faq","FAQ","Частые вопросы","?"],["directories","Другие","Справочники","▱"]])linkCard(refs,...x);
-const row=el("div",root);row.className="dashboardTwins";const learn=el("section",row);learn.className="dashboardPanel";el("h2",learn,"Учебный процесс");const st=trainingStats(),visual=el("div",learn);visual.className="trainingViz";const ring=el("div",visual,st.percent+"%","progressRing");ring.setAttribute("role","progressbar");ring.setAttribute("aria-label","Учебный прогресс");ring.setAttribute("aria-valuenow",String(st.percent));ring.setAttribute("aria-valuemin","0");ring.setAttribute("aria-valuemax","100");ring.style.setProperty("--progress",String(st.percent));const text=el("div",visual);el("span",text,"Прогресс");el("strong",text,st.done+" из "+st.total+" контрольных этапов");btn(learn,"Продолжить обучение →",()=>change("home"),"dashboardAction");
-const overview=el("section",row);overview.className="dashboardPanel";el("h2",overview,"Статистика базы");for(const [name,count] of counts()){const r=el("div",overview);r.className="statLine";el("span",r,name);el("strong",r,String(count))}
-const recent=el("section",root);recent.className="dashboardPanel dashboardRecent";el("h2",recent,"Последние материалы");el("p",recent,"История открытых материалов пока не ведётся; ниже доступна подтверждённая инструкция.","hint");linkCard(recent,"procedures",db.procedures[0].name,"Инструкция · "+db.procedures[0].id,"▤")}
+for(const x of [["knowledge","Справочник технолога","Рабочие знания и регламенты","▤"],["terms","Термины","Понятия и сокращения","А-Я"],["faq","FAQ","Частые вопросы","?"],["directories","Другие справочники","Дополнительные материалы","▱"]])linkCard(refs,...x);
+const row=el("div",root);row.className="dashboardTwins";const learn=el("section",row);learn.className="dashboardPanel trainingPanel";
+const st=trainingStats();const lh=el("h2",learn);glyph(lh,"trainer");el("span",lh,"Учебный процесс");
+el("p",learn,"Выполнение программы","trainingCaption");
+const prog=el("div",learn);prog.className="trainingBarRow";const bar=el("div",prog);bar.className="trainingBar";const fill=el("div",bar);fill.style.width=st.percent+"%";fill.className="trainingBarFill";el("strong",prog,st.percent+"%");
+btn(learn,"Продолжить обучение",()=>change("home"),"trainingOpen");
+const overview=el("section",row);overview.className="dashboardPanel statsPanel";const oh=el("h2",overview);glyph(oh,"facts");el("span",oh,"Статистика базы");
+for(const [name,count] of [["Факты",db.facts.length],["Сущности",db.entities.length],["Инструкции",db.procedures.length],["Источники",db.sources.length]]){const r=el("div",overview);r.className="statLine";el("span",r,name);el("strong",r,String(count))}
+const recent=el("section",root);recent.className="dashboardPanel dashboardRecent";
+const rh=el("div",recent);rh.className="dashboardHeading";el("h2",rh,"Последние материалы");btn(rh,"Все материалы ›",()=>change("procedures"),"headingLink");
+const list=el("div",recent);list.className="recentItems";
+for(const p of db.procedures.slice(0,3)){const b=btn(list,"",()=>{change("procedures");const input=d.getElementById("kbSearch");if(input){input.value=p.id;input.dispatchEvent(new Event("input",{bubbles:true}))}},"recentItem");glyph(b,"sources");const words=el("span",b);el("strong",words,p.name);el("small",words,p.id+" · "+p.source);el("span",b,"Инструкция","recentTag")}
+}
 function terms(){const s=el("section",view);el("h3",s,"Термины и сокращения");el("p",s,"Список сформирован только из имеющихся записей базы знаний; неподтверждённые определения не добавлены.","hint");const terms=[...db.entities.filter(e=>/УШК|СУС|МУС|Шут|Постинг|АХ|Гут|GUT/.test(e.name)).map(e=>e.name)];for(const name of new Set(terms)){const a=el("article",s);a.className="kbCard";el("strong",a,name);const facts=db.facts.filter(f=>f.text.toLowerCase().includes(name.toLowerCase()));el("p",a,facts.length?facts.slice(0,3).map(x=>x.text+" ("+x.id+")").join(" · "):"Определение требует проверки по источнику.")}}
 function faq(){const s=el("section",view);el("h3",s,"FAQ — частые вопросы");el("p",s,"Вопросы сформированы из существующих инструкций и пробелов; это не подтверждённая статистика обращений.","hint");for(const p of db.procedures.slice(0,5)){const a=el("article",s);a.className="kbCard";el("strong",a,"Как выполнить «"+p.name+"»?");el("p",a,p.steps.join(" → "));el("small",a,p.source+" · "+p.id)}for(const g of db.gaps){const a=el("article",s);a.className="kbCard";el("strong",a,g.question);el("p",a,"Ответ ещё не подтверждён: "+g.id)}}
 function directories(){const s=el("section",view);el("h3",s,"Другие справочники");el("p",s,"Тематические материалы из существующих источников, без дублирования фактов.","hint");for(const x of db.sources){const a=el("article",s);a.className="kbCard";el("strong",a,x.title);el("small",a,x.id+" · "+(x.pages?x.pages+" страниц":"экспертный источник"));btn(a,"Открыть источник",()=>{change("sources");const input=d.getElementById("kbSearch");if(input){input.value=x.id;input.dispatchEvent(new Event("input",{bubbles:true}))}})}}
@@ -70,22 +88,22 @@ function home(){const s=el("section",view);el("h3",s,"Выберите рабо�
 function knowledge(id){
  const db=window.OZON_KB;const s=el("section",view);s.id="knowledgePane";
  const controls=el("div",s);controls.className="knowledgeControls";const search=el("input",controls);search.id="kbSearch";search.type="search";search.placeholder="Поиск по тексту, ID или источнику";search.value=searchTerm;
- const select=el("select",controls);select.id="kbCategory";for(const [v,label] of [["","Все классы"],["CORE","CORE"],["EXP","EXP"],["SYS","SYS"],["ADJ","ADJ"],["HIST","HIST"],["PLAN","PLAN"],["MODEL","MODEL"]]){const opt=el("option",select,label);opt.value=v}select.value=category;
- btn(controls,"Экспорт JSON",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=d.createElement("a");a.href=u;a.download="OzonKB.json";a.click();URL.revokeObjectURL(u)});
- const tabs=el("div",s);tabs.className="kbTabs";for(const key of ["knowledge","facts","entities","procedures","sources","gaps"]){const name=sections.find(x=>x[0]===key)[1],b=btn(tabs,name,()=>change(key));b.setAttribute("aria-current",String(id===key))}
  const items=el("div",s);items.id="kbItems";
  const matches=x=>String(x).toLocaleLowerCase("ru").includes(searchTerm.toLocaleLowerCase("ru"));
  const sourceName=id=>db.sources.find(x=>x.id===id)?.title||id;
+ const provenance=(a,source,pages)=>{const src=db.sources.find(x=>x.id===source),bar=el("div",a);bar.className="sourceRow";glyph(bar,"sources");const name=el("span",bar);el("small",name,src?src.title:source||"Источник не привязан");if(pages)el("small",name,"Стр. "+pages);
+ if(src){btn(bar,src.id+" ›",()=>{searchTerm=src.id;change("sources");const input=d.getElementById("kbSearch");if(input){input.value=src.id;input.dispatchEvent(new Event("input",{bubbles:true}))}},"sourceButton");}else el("small",bar,"Нет подтверждённой привязки");};
+
  function render(){items.replaceChildren();let rows=[];
  const card=(heading,text,extra)=>{const a=el("article",items);a.className="kbCard";el("strong",a,heading);if(text)el("p",a,text);if(extra)el("small",a,extra);return a};
- if(id==="knowledge"){el("h3",items,"Справочник технолога");el("p",items,"Структурированные знания, рабочие инструкции, топология сортировки и происхождение фактов.","guideIntro");const shortcuts=el("div",items);shortcuts.className="guideShortcuts";for(const [target,label] of [["facts","Открыть базу знаний"],["procedures","Рабочие инструкции"],["network","Граф потоков"],["sources","Источники"],["trainer","Тренажёр"]])btn(shortcuts,label,()=>change(target));const grid=el("div",items);grid.className="kbStats";for(const [k,n] of [["Факты",db.facts.length],["Сущности",db.entities.length],["Инструкции",db.procedures.length],["Связи",db.relations.length],["Источники",db.sources.length],["Пробелы",db.gaps.length]]){const box=el("article",grid);box.className="kbCard";el("strong",box,String(n));el("p",box,k)}const key=el("article",items);key.className="kbCard";el("h3",key,"Направление → УШК → шут");el("p",key,"УШК — управляющий QR, связанный с направлением сортировки и шутом. Пример идентификатора шута: А-01-01-01. Это экспертное пояснение EXP-001; фактическое содержимое QR не подтверждено.");el("p",items,"Источники и статусы записей отделены от учебных моделей. Исторические OZ-001–221 не восстановлены.");return}
- if(id==="facts"){rows=db.facts.filter(x=>(!category||x.category===category)&&(!sourceFilter||x.source===sourceFilter)&&matches(x.id+" "+x.text+" "+sourceName(x.source)));for(const x of rows)card(x.id+" · "+x.category,x.text,sourceName(x.source)+" · "+x.status+(x.pages?" · стр. "+x.pages:""))}
- if(id==="entities"){rows=db.entities.filter(x=>matches(x.id+" "+x.name));for(const x of rows)card(x.id,x.name,"Сущность базы знаний")}
- if(id==="procedures"){rows=db.procedures.filter(x=>matches(x.id+" "+x.name+" "+x.steps.join(" ")));for(const x of rows){const a=card(x.id+" · "+x.name,"",sourceName(x.source)+" · стр. "+x.pages);const toggle=btn(a,"Открыть шаги",()=>{list.hidden=!list.hidden});const list=el("ol",a);list.hidden=true;for(const step of x.steps)el("li",list,step)}}
- if(id==="sources"){rows=db.sources.filter(x=>matches(x.id+" "+x.title));for(const x of rows){const a=card(x.id,x.title,x.pages?x.pages+" страниц":"Экспертный источник");btn(a,"Связанные факты",()=>{sourceFilter=x.id;change("facts")})}}
+ if(id==="knowledge"){el("h3",items,"Справочник технолога");el("p",items,"Проверенные понятия и рабочие пояснения. Разделы фактов, инструкций и источников находятся в левой рельсе.","guideIntro");const key=el("article",items);key.className="kbCard";el("h3",key,"Направление → УШК → шут");el("p",key,"УШК — управляющий QR, связанный с направлением сортировки и шутом. Пример идентификатора: А-01-01-01. Содержимое QR не подтверждено.");provenance(key,"EXP-001",null);el("p",items,"Учебная база не подключена к production. Отсутствие прямой ссылки на исходный PDF отмечается в карточке источника.","hint");return}
+ if(id==="facts"){rows=db.facts.filter(x=>(!category||x.category===category)&&(!sourceFilter||x.source===sourceFilter)&&matches(x.id+" "+x.text+" "+sourceName(x.source)));for(const x of rows){const a=card(x.id+" · "+x.category,x.text);provenance(a,x.source,x.pages)}}
+ if(id==="entities"){rows=db.entities.filter(x=>matches(x.id+" "+x.name));for(const x of rows){const a=card(x.id,x.name);const evidence=db.facts.filter(f=>f.text.toLocaleLowerCase("ru").includes(x.name.toLocaleLowerCase("ru")));const sources=[...new Set(evidence.map(f=>f.source))];if(sources.length===1){el("small",a,"Связанные записи: "+evidence.length+" (прямая атрибуция сущности отсутствует)");provenance(a,sources[0],null)}else el("small",a,"Прямой источник сущности не привязан; связанных фактов: "+evidence.length)}}
+ if(id==="procedures"){rows=db.procedures.filter(x=>matches(x.id+" "+x.name+" "+x.steps.join(" ")));for(const x of rows){const a=card(x.id+" · "+x.name,"",sourceName(x.source)+" · стр. "+x.pages);const controls=el("div",a);controls.className="procedureActions";const toggle=btn(controls,"Открыть шаги",()=>{list.hidden=!list.hidden;toggle.textContent=list.hidden?"Открыть шаги":"Скрыть шаги"},"stepsToggle");const list=el("ol",a);list.hidden=true;for(const step of x.steps)el("li",list,step)}}
+ if(id==="sources"){rows=db.sources.filter(x=>matches(x.id+" "+x.title));for(const x of rows){const a=card(x.id,x.title,x.pages?x.pages+" страниц":"Экспертный источник");el("p",a,"Содержимое оригинала доступно только по наименованию и страницам документа; публичная ссылка на PDF в базе не хранится.","hint");btn(a,"Связанные факты",()=>{sourceFilter=x.id;change("facts")})}}
  if(id==="gaps"){rows=db.gaps.filter(x=>matches(x.id+" "+x.question));for(const x of rows)card(x.id,x.question,"Вопрос ещё не закрыт")}
  if(!rows.length&&id!=="knowledge")el("p",items,"Записи не найдены.","hint")}
- search.oninput=()=>{searchTerm=search.value;render()};select.onchange=()=>{category=select.value;render()};render()
+ search.oninput=()=>{searchTerm=search.value;render()};render()
 }
 async function mount(id,tab,lease){
  const cfg=lazy[id],host=el("section",view);host.className="practice";host.id="practiceHost";el("p",host,"Загрузка учебного модуля…","hint");
