@@ -26,7 +26,7 @@ async function main(){const client=await request.newContext({ignoreHTTPSErrors:f
  try{const target=url("interfaces/campus.html"),resp=await p.goto(target,{waitUntil:"load",timeout:35000}),ok=!!resp&&resp.status()===200&&await p.locator('#siteNav [data-section="network"]').count()===1;
  report("CAMPUS "+width,target,ok,{http:resp?.status()||0},t);
  if(ok){
- const section=async id=>{if(width<701&&!(await p.locator("#siteNav").isVisible()))await p.locator("#menuToggle").click();await p.locator('#siteNav [data-section="'+id+'"]').click()};
+ const section=async id=>{if(await p.locator(`#siteNav [data-section="${id}"]`).evaluate(e=>getComputedStyle(e).display==="none"))await p.locator("#menuToggle").click();await p.locator('#siteNav [data-section="'+id+'"]').click()};
  for(const [id,rel] of Object.entries(sections)){const begin=Date.now(),old=problems.length,expected=url(rel);
  try{await section(id);const area=p.locator('#practiceHost .practiceContent[data-practice="'+id+'"]');await area.waitFor({state:"visible",timeout:20000});
  const stats=await area.evaluate(e=>({text:e.innerText.length,chars:e.outerHTML.length,iframes:document.querySelectorAll("iframe").length,overflow:document.documentElement.scrollWidth-window.innerWidth}));

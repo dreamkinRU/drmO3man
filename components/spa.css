@@ -105,3 +105,28 @@ body.railOpen .shell{grid-template-columns:165px minmax(0,1fr)}body.railOpen .si
 
 /* Secondary navigation remains available in expanded mode. */
 .siteNav .railExtra{display:none}body.railOpen .siteNav .railExtra{display:block}
+
+/* Dashboard fidelity and light-mode contrast corrections. */
+.dashboardSearch{display:flex;align-items:center;gap:12px}
+.dashboardSearch::before{content:"⌕";color:var(--accent);font-size:30px;line-height:1}
+.statCard::before{content:"▤";color:var(--accent);font-size:25px;line-height:1}
+.statCard:nth-child(2)::before{content:"▱"}
+.statCard:nth-child(3)::before{content:"≡"}
+.statCard:nth-child(4)::before{content:"↗"}
+.dashboardHeading:first-of-type h2::before{content:"ϟ";color:var(--accent);padding-right:7px}
+.siteTop{display:flex;gap:12px}
+.sectionPill{margin-left:auto;background:var(--panel2);border:1px solid var(--stroke);border-radius:24px;color:var(--fg);padding:5px 13px;font-size:12px;white-space:nowrap}
+.appFooter #footerGitLink{color:#69bdff;white-space:nowrap}
+:root[data-theme="light"] .appHeader{background:#e5eef8;color:#14253b;border-color:#aec1d6}
+:root[data-theme="light"] .brandButton{color:#14253b}
+:root[data-theme="light"] .brandButton[aria-current="page"]{background:#b6dafb}
+:root[data-theme="light"] .quickNav button{color:#142d4b}
+:root[data-theme="light"] .headerControl{background:#fff;color:#19436a;border-color:#a9c5e1}
+:root[data-theme="light"] .siteSidebar{background:#e7eff9;border-color:#bccbdd}
+:root[data-theme="light"] .siteNav .navitem{color:#1a4777}
+:root[data-theme="light"] .siteNav .navitem[aria-current="page"]{color:white}
+:root[data-theme="light"] .appFooter{background:#e5eef8;color:#142d4b;border-color:#b9c9dd}
+:root[data-theme="light"] .appFooter .footerNote{color:#14764a}
+:root[data-theme="light"] .appFooter #footerGitLink{color:#055aad}
+@media(max-width:700px){.sectionPill{display:none}}
+@media(max-width:360px){.quickNav{max-width:70px}.brandButton strong{font-size:13px}.headerControl{padding:4px}.dashboardTwins{grid-template-columns:1fr}.dashboardTools{grid-template-columns:1fr}.dashboardStats{grid-template-columns:repeat(2,minmax(0,1fr))}}

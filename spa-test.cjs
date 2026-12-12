@@ -12,6 +12,27 @@ await page.goto(base+"index.html",{waitUntil:"load"});await page.locator("#dashb
 assert((await page.url()).includes("interfaces/campus.html#dashboard"),"root routes to SPA");
 async function open(id){console.log("SPA checkpoint "+width+" "+id);if(await page.locator('#siteNav [data-section="'+id+'"]').evaluate(e=>getComputedStyle(e).display==="none"))await page.locator("#menuToggle").click();await page.locator('#siteNav [data-section="'+id+'"]').click()}
 async function geom(){const a=await page.evaluate(()=>({w:window.innerWidth,doc:document.documentElement.scrollWidth,iframes:document.querySelectorAll("iframe").length}));assert.equal(a.iframes,0,"iframe forbidden");assert(a.doc<=a.w+1,"horizontal overflow "+JSON.stringify(a))}
+// Real Chromium UI contract: default dark, reference layout, theme persistence, and checked-out build provenance.
+const info=await page.evaluate(()=>window.OZON_BUILD_INFO);
+assert(info&&info.version,"source version required");
+if(info.kind==="ci-checkout"){assert.equal(info.revision,process.env.GITHUB_SHA,"build metadata matches CI checkout");assert(!Number.isNaN(Date.parse(info.builtAt)),"CI timestamp valid")}
+assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","dark theme default");
+assert.equal(await page.locator(".dashboardReferences .dashboardLink").count(),4,"all four reference sections");
+assert.equal(await page.locator(".dashboardTools .dashboardLink").count(),6,"all six workflow shortcuts");
+assert.equal(await page.locator("#siteNav [data-section=dashboard]").count(),0,"home house absent from rail");
+const darkHeader=await page.locator(".appHeader").evaluate(e=>getComputedStyle(e).backgroundColor);
+await fs.mkdir("reports/ui-visual",{recursive:true});
+await page.screenshot({path:"reports/ui-visual/dashboard-"+width+"-dark.png",animations:"disabled"});
+await page.locator("#themeToggle").click();
+assert.equal(await page.locator("html").getAttribute("data-theme"),"light","light toggle works");
+const lightHeader=await page.locator(".appHeader").evaluate(e=>getComputedStyle(e).backgroundColor);
+assert.notEqual(darkHeader,lightHeader,"header theme visibly changes");
+await page.reload();await page.locator("#dashboardPane").waitFor();
+assert.equal(await page.locator("html").getAttribute("data-theme"),"light","theme persists on reload");
+await page.locator("#themeToggle").click();
+assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","dark restored");
+await page.locator("#globalSearch").fill("УШК");
+await page.locator("#globalSearchResults .searchResult").first().waitFor();
 await geom();assert.equal(await page.locator("#pageTitle").innerText(),"Панель управления");assert.equal(await page.locator("#brandHome").getAttribute("aria-current"),"page","brand active on dashboard");assert.equal(await page.locator("#siteNav [data-section=dashboard]").count(),0,"no home icon in rail");assert.equal(await page.locator(".dashboardReferences .dashboardLink[aria-current=page]").count(),0,"no selected guide card");await page.locator("#brandHome").click();assert((await page.url()).endsWith("#dashboard"),"brand opens dashboard");await open("knowledge");assert.equal(await page.locator("#pageTitle").innerText(),"Справочник технолога");assert(await page.locator(".guideShortcuts button").count()>=5,"guide shortcuts");await page.locator("#footerVersion").filter({hasText:"2.5"}).waitFor();await page.locator("#footerBuild").filter({hasText:"Сборка:"}).waitFor();assert.equal(await page.locator("#brandHome").getAttribute("aria-current"),"false");const stampText=await page.locator("#footerClock").innerText();assert(/\d{2}:\d{2}:\d{2}/.test(stampText),"seconds in clock");const before=await page.locator(".appHeader").evaluate(e=>e.getBoundingClientRect().top);await page.evaluate(()=>{const main=document.querySelector(".siteMain");const filler=document.createElement("div");filler.id="testScrollFiller";filler.style.height="2300px";main.append(filler);main.scrollTop=main.scrollHeight});await page.waitForFunction(()=>document.querySelector(".siteMain").scrollTop>100);const after=await page.locator(".appHeader").evaluate(e=>e.getBoundingClientRect().top);assert(Math.abs(before-after)<2,"sticky header");const footerRect=await page.locator(".appFooter").evaluate(e=>e.getBoundingClientRect());assert(Math.abs(footerRect.bottom-844)<3,"sticky footer after nonzero scroll");await page.evaluate(()=>{document.getElementById("testScrollFiller").remove();document.querySelector(".siteMain").scrollTop=0});await open("facts");await page.locator("#kbSearch").fill("OZ-222");await page.locator("#kbItems").getByText("OZ-222",{exact:false}).waitFor();await geom();
 await open("entities");await page.locator("#kbItems").getByText("ENT-111",{exact:false}).waitFor();
 await open("procedures");await page.locator("#kbItems button").first().click();await page.locator("#kbItems ol:not([hidden]) li").first().waitFor();
