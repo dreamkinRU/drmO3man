@@ -50,7 +50,7 @@ async function mount(id,tab,lease){
  const doc=new DOMParser().parseFromString(html,"text/html");
  const shell=el("div",host);shell.className="practiceContent";shell.dataset.practice=id;
  const header=doc.querySelector("header");if(header){const heading=el("div",shell);heading.className="practiceHeading";heading.textContent=(header.querySelector("strong")?.textContent||sections.find(x=>x[0]===id)[1]).trim()}
- for(const child of [...doc.body.children]){if(child.tagName==="HEADER"||child.tagName==="SCRIPT"||child.tagName==="LINK")continue;
+ for(const child of [...doc.body.children]){if(child.tagName==="HEADER"){const actions=[...child.querySelectorAll("button")];if(actions.length){const toolbar=el("div",shell);toolbar.className="practiceToolbar";for(const action of actions)toolbar.append(d.importNode(action,true))}continue}if(child.tagName==="SCRIPT"||child.tagName==="LINK")continue;
  const clone=d.importNode(child,true);if(clone.matches("footer")){clone.querySelectorAll("a[href]").forEach(a=>a.remove())}shell.append(clone)}
  
  if(lease!==token)return;

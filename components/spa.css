@@ -50,3 +50,5 @@ h2,h3{line-height:1.3}h3{margin:0 0 10px}p{overflow-wrap:anywhere}
 .siteMain{padding:10px}.siteTop h1{font-size:19px}.status{font-size:11px}#view>section{padding:10px}
 .practiceContent main{grid-template-columns:1fr}.practiceContent section{padding:9px}.practiceContent button{font-size:14px}
 }
+
+.practiceContent .practiceToolbar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px}.practiceContent .practiceToolbar button{background:#005bff;color:white;border:1px solid #005bff;border-radius:6px;padding:8px 11px}
