@@ -25,15 +25,16 @@ try{for(const width of [1280,390]){
  await p.locator("#straightApply").click();for(let i=0;i<4;i++)await p.locator("#straightPost-"+i).check();
  await p.locator("#straightFinish").click();await p.locator("#straightState").filter({hasText:"Практикум завершён"}).waitFor();
  await p.goto(pathToFileURL(path.resolve("interfaces/campus.html")).href);
- await p.locator('[data-section="network"]').click();
+ const nav=async id=>{if(width<701&&!(await p.locator("#siteNav").isVisible()))await p.locator("#menuToggle").click();await p.locator('#siteNav [data-section="'+id+'"]').click()};
+ await nav("network");
  await p.locator("#networkSearch").fill("УШК");
  await p.locator('[data-entity="kb:УШК"]').click();
  await p.locator("#graphDetail").filter({hasText:"REL-116"}).waitFor();
- await p.locator('[data-section="exam"]').click();
+ await nav("exam");
  for(const [i,n] of [1,0,1,1,1].entries())await p.locator('[data-question="'+i+'"][data-answer="'+n+'"]').click();
  await p.getByRole("button",{name:"Проверить ответы"}).click();
  await p.locator("#assessmentResult").filter({hasText:"PASS"}).waitFor();
- await p.reload();await p.locator('[data-section="exam"]').click();
+ await p.reload();await nav("exam");
  await p.locator("#assessmentResult").filter({hasText:"PASS"}).waitFor();
  if(errors.length)throw Error(errors.join("; "));await p.close();console.log("Unified platform + AUD regression PASS "+width)}
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
