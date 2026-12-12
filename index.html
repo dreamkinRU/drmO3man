@@ -125,17 +125,19 @@ function graph(){
  const root=div("");const panel=div("panel");add(panel,el("h2",{text:"Топология МУС"}));
  const flow=div("flow");["Предмет","МУС / степ","Направление","Ячейка / шут","Отгрузка"].forEach((x,i)=>{if(i)add(flow,div("arrow","→"));add(flow,div("node",x))});add(panel,flow);
  add(panel,div("hint","На промежуточном степе ячейка может направлять предмет к следующей аллее. Конечная ячейка может иметь направление СУС. MIX допускает оба типа на одном степе."));
- add(root,panel);const explorer=div("panel");add(explorer,el("h2",{text:"Навигация по сущностям"}));const nodes=[...new Set(db.relations.flatMap(r=>[r.source,r.target]))].sort();nodes.forEach(n=>add(explorer,button(n,()=>{st.node=n;st.query=n;$("search").value=n;render()})));add(explorer,button("Все связи",()=>{st.node=null;st.query="";$("search").value="";render()}));add(root,explorer);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>(st.node? r.source===st.node||r.target===st.node : match(r.id+" "+r.source+" "+r.target+" "+r.type)));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
+ add(root,panel);const explorer=div("panel");add(explorer,el("h2",{text:"Навигация по сущностям"}));const nodes=[...new Set(db.relations.flatMap(r=>[r.source,r.target]))].sort();nodes.forEach(n=>add(explorer,button(n,()=>{st.node=n;st.query=n;$("search").value=n;render()})));add(explorer,button("Все связи",()=>{st.node=null;st.query="";$("search").value="";render()}));add(root,explorer);const visual=div("panel");add(visual,el("h2",{text:"Визуальный граф связей"}));const edges=db.relations.filter(r=>!st.node||r.source===st.node||r.target===st.node);edges.forEach(r=>{const line=div("flow");const pick=n=>{st.node=n;st.query=n;$("search").value=n;render()};add(line,button(r.source,()=>pick(r.source),"node"),div("arrow","→ "+r.type+" →"),button(r.target,()=>pick(r.target),"node"));add(visual,line)});add(root,visual);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>(st.node? r.source===st.node||r.target===st.node : match(r.id+" "+r.source+" "+r.target+" "+r.type)));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
 }
 function trainer(){
- h("Тренажёр технолога","Учебный режим MODEL. Выберите правильную следующую операцию из документированной инструкции.");
- const root=div("items");
- db.procedures.filter(t=>match(t.name+" "+t.id)).forEach(t=>{
- const c=div("item");add(c,cardTitle(t.id,"MODEL"),el("h3",{text:t.name}),p("Какая первая операция?"));
- const feedback=div("hint","Выберите ответ.");
- const options=[t.steps[1],t.steps[0],t.steps[t.steps.length-1]].filter((x,i,a)=>x&&a.indexOf(x)===i);
- options.forEach(s=>add(c,button(s,()=>{feedback.textContent=s===t.steps[0]?"Верно. "+t.steps.join(" → "):"Неверно. Начните с: "+t.steps[0];})));
- add(c,feedback,caption(sourceName(t.source)+" · стр. "+t.pages));add(root,c);
+ h("Тренажёр технолога","MODEL: учебные задания на основе опубликованных инструкций, без подключения к рабочим системам.");
+ const root=div("items");db.procedures.filter(t=>match(t.name+" "+t.id)).forEach(t=>{
+ const c=div("item");add(c,cardTitle(t.id,"MODEL"),el("h3",{text:t.name}));
+ let pos=0,errors=0;const question=p(""),feedback=div("hint",""),choices=div("");
+ function next(){choices.replaceChildren();question.textContent="Шаг "+(pos+1)+" из "+t.steps.length+": выберите операцию";
+ if(pos===t.steps.length){question.textContent="Задание завершено";feedback.textContent="Ошибок: "+errors;add(choices,button("Повторить",()=>{pos=0;errors=0;next()}));return}
+ feedback.textContent=pos?"Предыдущий шаг: "+t.steps[pos-1]:"Начало инструкции";
+ const opts=[...new Set([t.steps[pos],t.steps[(pos+1)%t.steps.length],t.steps[(pos+2)%t.steps.length]])].sort((a,b)=>a.localeCompare(b,"ru"));
+ opts.forEach(s=>add(choices,button(s,()=>{if(s===t.steps[pos]){pos++;next()}else{errors++;feedback.textContent="Неверно. Попробуйте ещё раз. Ошибок: "+errors}})));
+ }next();add(c,question,choices,feedback,caption(sourceName(t.source)+" · стр. "+t.pages));add(root,c);
  });return root;
 }
 function sources(){
