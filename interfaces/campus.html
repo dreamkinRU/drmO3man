@@ -6,8 +6,12 @@
 <link rel="stylesheet" href="../components/spa.css">
 </head><body>
 <div class="shell">
+<header class="appHeader">
+  <button type="button" class="brandButton" id="brandHome" aria-label="Открыть справочник технолога"><strong>Ozon<span>KB</span></strong><small>Справочник технолога</small></button>
+  <nav id="quickNav" class="quickNav" aria-label="Основные разделы"></nav>
+</header>
 <aside class="siteSidebar">
-  <div class="branding"><strong>Ozon<span>KB</span></strong><small>Учебная платформа технолога</small></div>
+  <div class="branding"><strong>Разделы</strong><small>Учебная платформа технолога</small></div>
   <button type="button" class="menuToggle" id="menuToggle" aria-expanded="false" aria-controls="siteNav">Разделы <span aria-hidden="true">☰</span></button>
   <nav id="siteNav" class="siteNav" aria-label="Разделы платформы"></nav>
   <p class="sideNote">Учебные модели без подключения к производственным сервисам Ozon.</p>
@@ -15,7 +19,10 @@
 <main class="siteMain">
   <div class="siteTop"><div><h1 id="pageTitle">OzonKB</h1><p class="meta">База знаний · топология · тренажёры</p></div><div class="status" id="progressSummary">Прогресс</div></div>
   <div id="view" aria-live="polite"></div>
-</main></div>
+</main>
+<footer class="appFooter" id="appFooter" aria-label="Информация о странице и версии">
+  <span id="footerPage">Раздел: —</span><span id="footerCounts">Данные: —</span><span id="footerVersion">Версия: —</span><span id="footerBuild">Сборка: —</span><span id="footerClock">Время: —</span><span class="footerNote">Учебный режим · без подключения к production</span>
+</footer></div>
 <script src="../kb-data.js"></script>
 <script src="../data/advanced-graphs.js"></script>
 <script src="../data/flows.js"></script>
@@ -23,5 +30,6 @@
 <script src="../data/sus-scenarios.js"></script>
 <script src="../components/xlsx-reader.js"></script>
 <script src="../components/progress.js"></script>
+<script src="../components/build-info.js"></script>
 <script src="../components/campus.js"></script>
 </body></html>
