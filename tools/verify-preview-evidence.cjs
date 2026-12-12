@@ -24,7 +24,7 @@ const match=contents.match(/window\.OZON_BUILD_INFO=Object\.freeze\((\{[^\n]+\})
 if(!match)throw Error("Checkout metadata must be generated and JSON");
 const info=JSON.parse(match[1]),head=(process.env.GITHUB_SHA||"").toLowerCase();
 if(!/^[a-f0-9]{40}$/.test(head)||info.revision!==head||info.kind!=="ci-checkout")throw Error("Metadata SHA/provenance mismatch");
-if(info.version!=="3.0.0-rc.2"||!Number.isFinite(Date.parse(info.builtAt))||!Number.isFinite(Date.parse(info.uiUpdatedAt))||!Number.isFinite(Date.parse(info.kbUpdatedAt)))throw Error("Invalid UI version or generated timestamp");
+if(info.version!=="3.0.0-rc.3"||!Number.isFinite(Date.parse(info.builtAt))||!Number.isFinite(Date.parse(info.uiUpdatedAt))||!Number.isFinite(Date.parse(info.kbUpdatedAt)))throw Error("Invalid UI version or generated timestamp");
 const manifest={schema:1,sourceCommit:head,checkoutGeneratedAt:info.builtAt,notPagesDeployment:true,viewportPairs:widths,shots,referencePixelPerfectCertified:false};
 fs.mkdirSync(path.join(root,"reports"),{recursive:true});
 fs.writeFileSync(path.join(root,"reports/preview-manifest.json"),JSON.stringify(manifest,null,2)+"\n");
