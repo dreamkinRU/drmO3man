@@ -258,11 +258,11 @@ window.OZON_KB = {
     },
     {
       "id": "OZ-254",
-      "text": "Импорт сообщает количество добавленных, обновлённых, удалённых и пропущенных шутов.",
+      "text": "Подсказка импорта сообщает о пропущенных шутах; после удаления отображается подтверждение изменений.",
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "7, 9"
     },
     {
       "id": "OZ-255",
@@ -668,7 +668,10 @@ window.OZON_KB = {
   "entities": [
     {
       "id": "ENT-111",
-      "name": "Функциональный шут"
+      "name": "Функциональный шут",
+      "description": "Шут для сброса объектов по функциональным условиям до стандартного алгоритма сортировки; может одновременно использоваться как бизнес-шут.",
+      "source": "SRC-INT-005",
+      "pages": "1–2"
     },
     {
       "id": "ENT-112",
@@ -806,22 +809,34 @@ window.OZON_KB = {
     {
       "id": "ENT-131",
       "name": "УШК",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Управляющий штрихкод QR с информацией о направлении сортировки, привязанный к шуту.",
+      "source": "EXP-001",
+      "pages": null
     },
     {
       "id": "ENT-132",
       "name": "Шут",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Физическое место сортировки с буквенно-цифровым идентификатором.",
+      "source": "EXP-001",
+      "pages": null
     },
     {
       "id": "ENT-133",
       "name": "Направление сортировки",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Направление, по которому сортируется объект; может задаваться на ячейке отгрузки МУС.",
+      "source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "ENT-134",
       "name": "АХ",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Топология адресного хозяйства: зона, аллея, ряд, стеллаж и полка, ячейка.",
+      "source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "ENT-135",
@@ -850,7 +865,10 @@ window.OZON_KB = {
     {
       "id": "ENT-138",
       "name": "Аллея",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Элемент топологии между зоной и рядом; ячейка перехода связывается с аллеей следующего степа.",
+      "source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "ENT-139",
@@ -866,13 +884,17 @@ window.OZON_KB = {
       "id": "REL-116",
       "source": "УШК",
       "target": "Шут",
-      "type": "привязка"
+      "type": "привязка",
+      "evidence_source": "EXP-001",
+      "pages": null
     },
     {
       "id": "REL-117",
       "source": "УШК",
       "target": "Направление сортировки",
-      "type": "кодирует информацию"
+      "type": "кодирует информацию",
+      "evidence_source": "EXP-001",
+      "pages": null
     },
     {
       "id": "REL-118",
@@ -1208,5 +1230,103 @@ window.OZON_KB = {
       "missing": "OZ-001–221",
       "status": "pending_source_verification"
     }
-  }
+  },
+  "omsStatuses": [
+    {
+      "id": "OMS-3005",
+      "name": "3005 · posting_split_pending",
+      "description": "Начальная разбивка",
+      "source": "SRC-INT-001",
+      "pages": "6",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3010",
+      "name": "3010 · posting_created",
+      "description": "Создан после верификации",
+      "source": "SRC-INT-001",
+      "pages": "6",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3020",
+      "name": "3020 · posting_packing",
+      "description": "Упаковка FBO/Retail; Seller Center пропускает этап OMS",
+      "source": "SRC-INT-001",
+      "pages": "6",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3030",
+      "name": "3030",
+      "description": "Передаётся в доставку",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3040-3050",
+      "name": "3040 / 3050",
+      "description": "Отправлена / на пути в город",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3055",
+      "name": "3055",
+      "description": "Возврат на склад; возможна повторная доставка или отмена",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3060-3070",
+      "name": "3060 / 3070",
+      "description": "Передача курьеру / курьер в пути",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3080-3090",
+      "name": "3080 / 3090",
+      "description": "На пути в ПВЗ / в пункте",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3100-3110",
+      "name": "3100 / 3110",
+      "description": "Вручение / получение в пункте",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3120",
+      "name": "3120",
+      "description": "Отменённое исполнение",
+      "source": "SRC-INT-001",
+      "pages": "7",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3095",
+      "name": "3095",
+      "description": "Условно доставлено в отдельных rFBS сценариях",
+      "source": "SRC-INT-001",
+      "pages": "9",
+      "status": "documented"
+    },
+    {
+      "id": "OMS-3310",
+      "name": "3310",
+      "description": "Клиентский арбитраж в отдельных rFBS сценариях",
+      "source": "SRC-INT-001",
+      "pages": "9",
+      "status": "documented"
+    }
+  ]
 };
