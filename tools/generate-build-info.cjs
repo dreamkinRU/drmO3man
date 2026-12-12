@@ -1,0 +1,12 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process");
+const root=path.resolve(__dirname,"..");
+const actual=cp.execFileSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8"}).trim().toLowerCase();
+const expected=(process.env.GITHUB_SHA||actual).trim().toLowerCase();
+if(!/^[a-f0-9]{40}$/.test(actual)||expected!==actual)throw Error("Checkout SHA does not match GITHUB_SHA");
+const builtAt=new Date().toISOString();
+if(!Number.isFinite(Date.parse(builtAt)))throw Error("Invalid checkout timestamp");
+const record={version:"3.0.0-rc.2",revision:actual,builtAt,kind:"ci-checkout"};
+const target=path.join(root,"components","build-info.js");
+fs.writeFileSync(target,"/* Generated from verified CI checkout, NOT a production deployment timestamp. */\nwindow.OZON_BUILD_INFO=Object.freeze("+JSON.stringify(record)+");\n");
+console.log("CHECKOUT PROVENANCE",actual,builtAt);

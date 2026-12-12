@@ -12,14 +12,12 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1 xlsx@0.18.5
       - run: npx playwright install --with-deps chromium
+      - name: Materialize verified checkout provenance
+        run: node tools/generate-build-info.cjs
       - run: node browser-test.cjs
-
       - run: node scan-it-test.cjs
-
       - run: node sus-scenarios-test.cjs
-
       - run: node topology-labs-test.cjs
-
       - run: node flows-test.cjs
       - run: node advanced-test.cjs
       - run: node scenario-test.cjs
