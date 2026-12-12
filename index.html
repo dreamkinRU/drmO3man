@@ -46,7 +46,7 @@
 <div class="app">
   <aside>
     <div class="brand">Ozon<span>KB</span></div>
-    <div class="sub">Справочник топологии и логистических потоков · v2.4</div>
+    <div class="sub">Справочник топологии и логистических потоков · v2.5</div>
     <nav id="nav" aria-label="Разделы"></nav>
     <div class="meta">Статическая HTML-версия · данные из kb-data.js.<br>Не подключено к действующим системам Ozon.</div>
   </aside>
@@ -67,7 +67,7 @@
       <button class="btn secondary" id="export" title="Скачать производные данные в JSON">Экспорт JSON</button>
     </div>
     <div id="content" aria-live="polite"></div>
-    <div class="footer">Источник знаний: нормализованный пакет v2.4. Оригинальные PDF и снимки интерфейсов в поставку не входят. Публикация не подтверждает актуальность production-настроек.</div>
+    <div class="footer">Источник знаний: нормализованный пакет v2.5. Оригинальные PDF и снимки интерфейсов в поставку не входят. Публикация не подтверждает актуальность production-настроек.</div>
   </main>
 </div>
 <script src="./kb-data.js"></script>
@@ -75,10 +75,10 @@
 (function(){
 "use strict";
 const db=window.OZON_KB;
-const sections=[["overview","Обзор"],["facts","База знаний"],["procedures","Инструкции"],["graph","Граф потоков"],["sources","Источники"],["gaps","Пробелы"]];
+const sections=[["overview","Обзор"],["facts","База знаний"],["procedures","Инструкции"],["graph","Граф потоков"],["sources","Источники"],["gaps","Пробелы"],["trainer","Тренажёр"]];
 const st={view:"overview",query:"",category:"",source:"",procedure:null,steps:{}};
 const $=id=>document.getElementById(id);
-function el(tag,props,children){const node=document.createElement(tag);if(props)for(const [k,v] of Object.entries(props)){if(k==="class")node.className=v;else if(k==="text")node.textContent=String(v);else if(k.startsWith("on"))node.addEventListener(k.slice(2),v);else node.setAttribute(k,v)}if(children)for(const ch of children)node.append(ch);return node}
+function el(tag,props,children){const node=document.createElement(tag);if(props)for(const [k,v] of Object.entries(props)){if(k==="class")node.className=v;else if(k==="text")node.textContent=String(v??"");else if(k.startsWith("on"))node.addEventListener(k.slice(2),v);else node.setAttribute(k,v)}if(children)for(const ch of children)node.append(ch);return node}
 function add(parent,...nodes){nodes.forEach(x=>parent.append(x));return parent}
 function div(cls,text){return el("div",{class:cls,text})}
 function p(text,cls){return el("p",{class:cls||"",text})}
@@ -118,18 +118,29 @@ function procedures(){
  const root=div("items");rows.forEach(t=>{
   const c=div("item");add(c,cardTitle(t.id,"CORE"),el("h3",{text:t.name}),caption(sourceName(t.source)+" · стр. "+t.pages));
   add(c,button("Открыть шаги",()=>{st.procedure=st.procedure===t.id?null:t.id;render()},"btn"));
-  if(st.procedure===t.id){const list=div("");t.steps.forEach((s,i)=>{const key=t.id+"-"+i;const check=el("input",{type:"checkbox"});check.checked=!!st.steps[key];check.addEventListener("change",()=>{st.steps[key]=check.checked});const label=el("label",{class:"check"});add(label,check,el("span",{text:(i+1)+". "+s}));add(list,label)});add(c,list,div("hint","Проверить применимость к своему объекту и действующие права доступа. Подтверждение шагов здесь не означает изменения настройки."))}add(root,c)});return root.length?root:(rows.length?root:div("empty","Инструкции не найдены."))
+  if(st.procedure===t.id){const list=div("");t.steps.forEach((s,i)=>{const key=t.id+"-"+i;const check=el("input",{type:"checkbox"});check.checked=!!st.steps[key];check.addEventListener("change",()=>{st.steps[key]=check.checked});const label=el("label",{class:"check"});add(label,check,el("span",{text:(i+1)+". "+s}));add(list,label)});add(c,list,div("hint","Проверить применимость к своему объекту и действующие права доступа. Подтверждение шагов здесь не означает изменения настройки."))}add(root,c)});return rows.length?root:div("empty","Инструкции не найдены.")
 }
 function graph(){
  h("Граф логистических связей","Воспроизводимые связи сущностей. Представленная модель не является подтверждением всех API-интеграций.");
  const root=div("");const panel=div("panel");add(panel,el("h2",{text:"Топология МУС"}));
  const flow=div("flow");["Предмет","МУС / степ","Направление","Ячейка / шут","Отгрузка"].forEach((x,i)=>{if(i)add(flow,div("arrow","→"));add(flow,div("node",x))});add(panel,flow);
  add(panel,div("hint","На промежуточном степе ячейка может направлять предмет к следующей аллее. Конечная ячейка может иметь направление СУС. MIX допускает оба типа на одном степе."));
- add(root,panel);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>match(r.id+" "+r.source+" "+r.target+" "+r.type));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
+ add(root,panel);const explorer=div("panel");add(explorer,el("h2",{text:"Навигация по сущностям"}));const nodes=[...new Set(db.relations.flatMap(r=>[r.source,r.target]))].sort();nodes.forEach(n=>add(explorer,button(n,()=>{st.query=n;$("search").value=n;render()})));add(explorer,button("Все связи",()=>{st.query="";$("search").value="";render()}));add(root,explorer);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>match(r.id+" "+r.source+" "+r.target+" "+r.type));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
+}
+function trainer(){
+ h("Тренажёр технолога","Учебный режим MODEL. Выберите правильную следующую операцию из документированной инструкции.");
+ const root=div("items");
+ db.procedures.filter(t=>match(t.name+" "+t.id)).forEach(t=>{
+ const c=div("item");add(c,cardTitle(t.id,"MODEL"),el("h3",{text:t.name}),p("Какая первая операция?"));
+ const feedback=div("hint","Выберите ответ.");
+ const options=[t.steps[1],t.steps[0],t.steps[t.steps.length-1]].filter((x,i,a)=>x&&a.indexOf(x)===i);
+ options.forEach(s=>add(c,button(s,()=>{feedback.textContent=s===t.steps[0]?"Верно. "+t.steps.join(" → "):"Неверно. Начните с: "+t.steps[0];})));
+ add(c,feedback,caption(sourceName(t.source)+" · стр. "+t.pages));add(root,c);
+ });return root;
 }
 function sources(){
  h("Источники и происхождение","Хранятся только метаданные документов и производные сведения. PDF и исходные изображения не распространяются.");
- const root=div("items");db.sources.filter(s=>match(s.id+" "+s.title)).forEach(s=>{const c=div("item");add(c,cardTitle(s.id,""),el("h3",{text:s.title}),caption(s.pages?"Объём исходного документа: "+s.pages+" стр.":"Экспертное пояснение пользователя"));add(c,button("Связанные знания",()=>{st.view="facts";st.source=s.id;st.query="";$("search").value="";render()}));add(root,c)});return root
+ const root=div("items");db.sources.filter(s=>match(s.id+" "+s.title)).forEach(s=>{const c=div("item");add(c,cardTitle(s.id,""),el("h3",{text:s.title}),caption(s.pages?"Объём исходного документа: "+s.pages+" стр.":"Экспертное пояснение пользователя"));add(c,button("Связанные знания",()=>{st.view="facts";st.category="";$("category").value="";st.source=s.id;st.query="";$("search").value="";render()}));add(root,c)});return root
 }
 function gaps(){
  h("Открытые вопросы","Неизвестные аспекты не должны представляться как подтверждённые операции.");
@@ -138,12 +149,12 @@ function gaps(){
 function render(){
  nav();
  $("category").style.display=st.view==="facts"?"":"none";
- const map={overview,facts,procedures,graph,sources,gaps};
+ const map={overview,facts,procedures,graph,sources,gaps,trainer};
  $("content").replaceChildren(map[st.view]());
 }
-$("search").addEventListener("input",e=>{st.query=e.target.value;render()});
+$("search").addEventListener("input",e=>{st.query=e.target.value;if(st.view==="overview")st.view="facts";render()});
 $("category").addEventListener("change",e=>{st.category=e.target.value;render()});
-$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=el("a",{href:url,download:"OzonKB-v2.4.json"});document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)});
+$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=el("a",{href:url,download:"OzonKB-v2.5.json"});document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)});
 if(!db){h("Ошибка загрузки","Не найден kb-data.js");$("content").replaceChildren(div("empty","Проверьте наличие файла kb-data.js рядом с index.html."));return}
 render();
 })();

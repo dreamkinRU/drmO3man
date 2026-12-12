@@ -745,6 +745,51 @@ window.OZON_KB = {
     {
       "id": "ENT-130",
       "name": "inventory_id"
+    },
+    {
+      "id": "ENT-131",
+      "name": "УШК",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-132",
+      "name": "Шут",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-133",
+      "name": "Направление сортировки",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-134",
+      "name": "АХ",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-135",
+      "name": "СУС",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-136",
+      "name": "Ячейка отгрузки",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-137",
+      "name": "Ячейка перехода",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-138",
+      "name": "Аллея",
+      "status": "relation_endpoint"
+    },
+    {
+      "id": "ENT-139",
+      "name": "Постинг",
+      "status": "relation_endpoint"
     }
   ],
   "relations": [
@@ -1051,7 +1096,7 @@ window.OZON_KB = {
     }
   ],
   "manifest": {
-    "version": "2.4",
+    "version": "2.5",
     "scope": "Нормализованный пакет OZ-222–304; OZ-001–221 не восстановлены",
     "legacy_counters": {
       "facts": 221,
@@ -1062,14 +1107,19 @@ window.OZON_KB = {
     "limitations": [
       "Не проверено на production",
       "Не все изображения исходных документов повторно проверены",
-      "Исторические записи OZ-001–221 не представлены"
+      "Исторические записи OZ-001–221 не представлены",
+      "Исторический реестр не восстановлен; требуется сверка первичных источников."
     ],
     "counts": {
       "facts": 83,
-      "entities": 20,
+      "entities": 29,
       "relations": 11,
       "procedures": 10,
       "gaps": 5
+    },
+    "recovery": {
+      "missing": "OZ-001–221",
+      "status": "pending_source_verification"
     }
   }
 };
