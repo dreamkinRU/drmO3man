@@ -54,7 +54,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-229",
@@ -62,7 +62,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-230",
@@ -70,7 +70,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-231",
@@ -78,7 +78,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-232",
@@ -86,7 +86,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-233",
@@ -94,7 +94,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1–2"
     },
     {
       "id": "OZ-234",
@@ -102,7 +102,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-235",
@@ -110,7 +110,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "4"
     },
     {
       "id": "OZ-236",
@@ -118,7 +118,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "5"
     },
     {
       "id": "OZ-237",
@@ -126,7 +126,7 @@ window.OZON_KB = {
       "source": "SRC-INT-007",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-238",
@@ -134,7 +134,7 @@ window.OZON_KB = {
       "source": "SRC-INT-007",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-239",
@@ -182,7 +182,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-245",
@@ -190,7 +190,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-246",
@@ -198,7 +198,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-247",
@@ -206,7 +206,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-248",
@@ -214,7 +214,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-249",
@@ -222,7 +222,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-250",
@@ -230,7 +230,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-251",
@@ -238,7 +238,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-252",
@@ -246,7 +246,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-253",
@@ -254,7 +254,7 @@ window.OZON_KB = {
       "source": "SRC-INT-005",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-254",
@@ -270,7 +270,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-256",
@@ -278,7 +278,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-257",
@@ -286,7 +286,7 @@ window.OZON_KB = {
       "source": "SRC-INT-006",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-258",
@@ -294,7 +294,7 @@ window.OZON_KB = {
       "source": "SRC-INT-007",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "5"
     },
     {
       "id": "OZ-259",
@@ -302,7 +302,7 @@ window.OZON_KB = {
       "source": "SRC-INT-007",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-260",
