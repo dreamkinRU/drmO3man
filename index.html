@@ -89,7 +89,7 @@ function caption(text){return div("source",text)}
 function button(text,click,cls){return el("button",{class:cls||"btn secondary",type:"button",text,onclick:click})}
 function h(title,description){$("heading").replaceChildren(el("h1",{text:title}),p(description,"lead"))}
 function cardTitle(title,classification){return add(div("headrow"),el("h3",{text:title}),classification?tag(classification):div("",""))}
-function setView(v){st.view=v;st.query="";st.category="";st.source="";$("search").value="";$("category").value="";render()}
+function setView(v){st.view=v;st.node=null;st.query="";st.category="";st.source="";$("search").value="";$("category").value="";render()}
 function nav(){const node=$("nav");node.replaceChildren(...sections.map(([key,title])=>button(title,()=>setView(key),st.view===key?"active":"")))}
 function overview(){
  h("Навигатор логистического технолога","Структурированные знания, рабочие инструкции, топология сортировки и проверка происхождения фактов.");
@@ -125,7 +125,7 @@ function graph(){
  const root=div("");const panel=div("panel");add(panel,el("h2",{text:"Топология МУС"}));
  const flow=div("flow");["Предмет","МУС / степ","Направление","Ячейка / шут","Отгрузка"].forEach((x,i)=>{if(i)add(flow,div("arrow","→"));add(flow,div("node",x))});add(panel,flow);
  add(panel,div("hint","На промежуточном степе ячейка может направлять предмет к следующей аллее. Конечная ячейка может иметь направление СУС. MIX допускает оба типа на одном степе."));
- add(root,panel);const explorer=div("panel");add(explorer,el("h2",{text:"Навигация по сущностям"}));const nodes=[...new Set(db.relations.flatMap(r=>[r.source,r.target]))].sort();nodes.forEach(n=>add(explorer,button(n,()=>{st.query=n;$("search").value=n;render()})));add(explorer,button("Все связи",()=>{st.query="";$("search").value="";render()}));add(root,explorer);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>match(r.id+" "+r.source+" "+r.target+" "+r.type));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
+ add(root,panel);const explorer=div("panel");add(explorer,el("h2",{text:"Навигация по сущностям"}));const nodes=[...new Set(db.relations.flatMap(r=>[r.source,r.target]))].sort();nodes.forEach(n=>add(explorer,button(n,()=>{st.node=n;st.query=n;$("search").value=n;render()})));add(explorer,button("Все связи",()=>{st.node=null;st.query="";$("search").value="";render()}));add(root,explorer);const table=div("panel");add(table,el("h2",{text:"Реестр связей"}));const rows=db.relations.filter(r=>(st.node? r.source===st.node||r.target===st.node : match(r.id+" "+r.source+" "+r.target+" "+r.type)));rows.forEach(r=>add(table,add(div("check"),el("span",{text:r.id+" · "+r.source+" → "+r.target+" ("+r.type+")"}))));if(!rows.length)add(table,div("empty","Связи не найдены."));add(root,table);return root
 }
 function trainer(){
  h("Тренажёр технолога","Учебный режим MODEL. Выберите правильную следующую операцию из документированной инструкции.");
@@ -152,7 +152,7 @@ function render(){
  const map={overview,facts,procedures,graph,sources,gaps,trainer};
  $("content").replaceChildren(map[st.view]());
 }
-$("search").addEventListener("input",e=>{st.query=e.target.value;if(st.view==="overview")st.view="facts";render()});
+$("search").addEventListener("input",e=>{st.node=null;st.query=e.target.value;if(st.view==="overview")st.view="facts";render()});
 $("category").addEventListener("change",e=>{st.category=e.target.value;render()});
 $("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=el("a",{href:url,download:"OzonKB-v2.5.json"});document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)});
 if(!db){h("Ошибка загрузки","Не найден kb-data.js");$("content").replaceChildren(div("empty","Проверьте наличие файла kb-data.js рядом с index.html."));return}
