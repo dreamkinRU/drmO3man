@@ -21,3 +21,4 @@ jobs:
       - run: node topology-labs-test.cjs
 
       - run: node flows-test.cjs
+      - run: node advanced-test.cjs
