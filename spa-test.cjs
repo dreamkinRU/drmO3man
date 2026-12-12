@@ -5,7 +5,7 @@ const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=
 const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,"http://127.0.0.1"),relative=decodeURIComponent(url.pathname==="/"?"index.html":url.pathname.slice(1));const target=path.resolve(root,relative);if(target!==root&&!target.startsWith(root+path.sep))throw Error("path escapes root");const bytes=await fs.readFile(target);res.writeHead(200,{"content-type":types[path.extname(target)]||"application/octet-stream"});res.end(bytes)}catch(e){res.writeHead(404);res.end("Not found")}});
 const start=()=>new Promise(resolve=>server.listen(0,"127.0.0.1",()=>resolve("http://127.0.0.1:"+server.address().port+"/")));
 (async()=>{const base=await start(),browser=await chromium.launch();
-try{for(const width of [1280,390]){const page=await browser.newPage({viewport:{width,height:844}}),errors=[];
+try{for(const width of [1440,768,390,320]){const page=await browser.newPage({viewport:{width,height:844}}),errors=[];
 page.setDefaultTimeout(8500);page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
 page.on("response",r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
 await page.goto(base+"index.html",{waitUntil:"load"});await page.locator("#dashboardPane").waitFor();

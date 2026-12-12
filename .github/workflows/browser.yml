@@ -23,3 +23,19 @@ jobs:
       - run: node scenario-test.cjs
       - run: node training-test.cjs
       - run: node spa-test.cjs
+      - name: Save real Chromium screenshots and local preview bundle (NOT deployed Pages)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drmlthelper-preview
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            reports/ui-visual/
+            index.html
+            interfaces/
+            components/
+            data/
+            kb-data.js
+            legacy/
+            README.md
