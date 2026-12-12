@@ -36,8 +36,9 @@ function activate(){const [id,tab]=route();clean();for(const n of nav.querySelec
 const brand=d.getElementById("brandHome");brand.setAttribute("aria-current",id==="dashboard"?"page":"false");title.textContent=id==="dashboard"?"Панель управления":sections.find(x=>x[0]===id)[1];d.getElementById("sectionSubtitle").textContent=id==="dashboard"?"База знаний и обучение технологов":"База знаний · учебные модели · проверенные источники";
 progress();footer();for(const n of quickNav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");
  if(lazy[id]){mount(id,tab,token);return}if(id==="dashboard")return dashboard();if(id==="terms")return terms();if(id==="faq")return faq();if(id==="directories")return directories();if(id==="network")return network();if(id==="exam")return exam();if(id==="trainer")return trainer();if(["knowledge","facts","entities","procedures","sources","gaps"].includes(id))return knowledge(id);home()}
-const railItems=["knowledge","terms","faq","directories","facts","network","home","exam"];
+const railItems=["knowledge","terms","faq","directories","facts","network","home","exam"];const railExtras=["entities","procedures","sources","gaps","trainer","sus","scan","topology","flows","advanced"];
 for(const id of railItems){const name=sections.find(x=>x[0]===id)[1];const x=btn(nav,icons[id],()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"navitem");x.dataset.section=id;x.setAttribute("aria-label",name);x.title=name}
+for(const id of railExtras){const name=sections.find(x=>x[0]===id)[1];const b=btn(nav,icons[id],()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"navitem railExtra");b.dataset.section=id;b.setAttribute("aria-label",name);b.title=name}
 for(const id of quickSections){const b=btn(quickNav,sections.find(x=>x[0]===id)[1],()=>change(id),"quickItem");b.dataset.section=id}
 const menu=d.getElementById("menuToggle");
 d.getElementById("brandHome").onclick=()=>change("dashboard");
