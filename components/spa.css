@@ -130,3 +130,12 @@ body.railOpen .shell{grid-template-columns:165px minmax(0,1fr)}body.railOpen .si
 :root[data-theme="light"] .appFooter #footerGitLink{color:#055aad}
 @media(max-width:700px){.sectionPill{display:none}}
 @media(max-width:360px){.quickNav{max-width:70px}.brandButton strong{font-size:13px}.headerControl{padding:4px}.dashboardTwins{grid-template-columns:1fr}.dashboardTools{grid-template-columns:1fr}.dashboardStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Release acceptance: expanding the mobile rail overlays, rather than compresses, the dashboard. */
+.shell{position:relative}
+@media (max-width:700px){
+body.railOpen .shell{grid-template-columns:45px minmax(0,1fr)}
+body.railOpen .siteSidebar{position:absolute;top:51px;bottom:0;left:0;width:min(216px,calc(100vw - 45px));height:auto;min-height:0;overflow-y:auto;z-index:24;box-shadow:8px 0 18px #0008}
+body.railOpen .siteNav .navitem{font-size:13px;text-align:left;padding:9px}
+}
+@media(max-height:500px){.siteMain{padding-bottom:10px}.appFooter{max-height:min(110px,32dvh)}.siteNav .navitem{min-height:34px}}
