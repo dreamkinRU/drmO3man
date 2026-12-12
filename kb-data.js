@@ -46,7 +46,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-228",
@@ -142,7 +142,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-240",
@@ -150,7 +150,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "1"
     },
     {
       "id": "OZ-241",
@@ -158,7 +158,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "3"
     },
     {
       "id": "OZ-242",
@@ -166,7 +166,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "3"
     },
     {
       "id": "OZ-243",
@@ -174,7 +174,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "3"
     },
     {
       "id": "OZ-244",
@@ -310,7 +310,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-261",
@@ -318,7 +318,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-262",
@@ -326,7 +326,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-263",
@@ -334,7 +334,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-264",
@@ -342,7 +342,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-265",
@@ -350,7 +350,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-266",
@@ -358,7 +358,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-267",
@@ -366,7 +366,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-268",
@@ -374,7 +374,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-269",
@@ -382,7 +382,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-270",
@@ -390,7 +390,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-271",
@@ -398,7 +398,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-272",
@@ -406,7 +406,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-273",
@@ -414,7 +414,7 @@ window.OZON_KB = {
       "source": "SRC-INT-003",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-274",
@@ -672,19 +672,31 @@ window.OZON_KB = {
     },
     {
       "id": "ENT-112",
-      "name": "Степ"
+      "name": "Степ",
+      "description": "Уровень сортировки, обычно зона.",
+      "source": "SRC-INT-003",
+      "pages": "11"
     },
     {
       "id": "ENT-113",
-      "name": "Ромашка"
+      "name": "Ромашка",
+      "description": "Рабочее место, обычно ряд со стеллажами и ячейками.",
+      "source": "SRC-INT-003",
+      "pages": "11"
     },
     {
       "id": "ENT-114",
-      "name": "Озон.Хаб"
+      "name": "Озон.Хаб",
+      "description": "Система, в которой технолог задаёт топологию АХ и связи ячеек.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-115",
-      "name": "ЦМН"
+      "name": "ЦМН",
+      "description": "Целевое место назначения предмета в маршруте.",
+      "source": "SRC-INT-003",
+      "pages": "11"
     },
     {
       "id": "ENT-116",
@@ -720,23 +732,38 @@ window.OZON_KB = {
     },
     {
       "id": "ENT-124",
-      "name": "lssms-sorting-calculator"
+      "name": "lssms-sorting-calculator",
+      "description": "Компонент расчёта рекомендаций.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-125",
-      "name": "lssms-multilevel-sorting"
+      "name": "lssms-multilevel-sorting",
+      "description": "Сервис операций сортировки.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-126",
-      "name": "lssms-multilevel-sorting-bff"
+      "name": "lssms-multilevel-sorting-bff",
+      "description": "Сервис клиентского сценария МУС.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-127",
-      "name": "container-processor"
+      "name": "container-processor",
+      "description": "Компонент работы с логистическими ТЯ.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-128",
-      "name": "wms-svc-logistics-megasort"
+      "name": "wms-svc-logistics-megasort",
+      "description": "Интеграция МУС с WMS на ФФ.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-129",
@@ -769,17 +796,26 @@ window.OZON_KB = {
     {
       "id": "ENT-135",
       "name": "СУС",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Система управления сортировкой.",
+      "source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "ENT-136",
       "name": "Ячейка отгрузки",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Ячейка с направлением сортировки СУС для отгрузки.",
+      "source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "ENT-137",
       "name": "Ячейка перехода",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Ячейка, связанная с аллеей следующего степа.",
+      "source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "ENT-138",
