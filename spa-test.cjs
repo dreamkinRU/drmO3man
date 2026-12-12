@@ -62,6 +62,25 @@ await open("procedures");await page.locator("#kbItems button").first().click();a
 await open("sources");await page.locator("#kbItems").getByText("SRC-INT-001",{exact:false}).waitFor();
 await open("gaps");await page.locator("#kbItems").getByText("GAP-67",{exact:false}).waitFor();
 await open("trainer");await page.getByText("Шаг 1 из",{exact:false}).first().waitFor();
+if(width>=1000){
+const procedures=await page.evaluate(()=>window.OZON_KB.procedures);
+for(const p of procedures){
+ await open("trainer");
+ const card=page.locator(".kbCard").filter({hasText:p.id+" · "+p.name});
+ await card.getByRole("button",{name:"Открыть инструкцию",exact:true}).click();
+ await page.locator(".kbInspector:not([hidden])").filter({hasText:p.id}).waitFor();
+ assert.equal(await page.locator(".kbInspector ol li").allTextContents().then(x=>JSON.stringify(x)),JSON.stringify(p.steps),"procedure steps "+p.id);
+ await page.locator(".kbInspector").getByRole("button",{name:new RegExp(p.source)}).click();
+ await page.locator("#kbItems").getByText(p.source,{exact:false}).first().waitFor();
+}
+await open("trainer");
+const p=procedures[0],card=page.locator(".kbCard").filter({hasText:p.id+" · "+p.name});
+for(const step of p.steps)await card.getByRole("button",{name:step,exact:true}).click();
+await card.getByText("Задание завершено",{exact:true}).waitFor();
+await page.reload();await page.locator(".kbCard").first().waitFor();
+assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem("drmlt.completedLessons"))[id],p.id),JSON.stringify(p.steps),"training progress persists");
+console.log("Training evidence links PASS "+procedures.length+"/"+procedures.length);
+}
 const modules=[
 ["scan",async()=>{await page.locator("#nav").click();await page.locator("#sorter").selectOption("ty");await page.locator("#direction").click();await page.locator("#scan").check();await page.locator("#save").click();await page.locator("#result").waitFor({state:"visible"});await page.locator("#reset").click();await page.locator("#sorter:disabled").waitFor()}],
 ["sus",async()=>{await page.locator("#sorter").selectOption("demo");await page.locator("#edit").click();await page.locator("#all").click();await page.locator("#save").click();await page.locator("#right").getByText("scan it",{exact:false}).first().waitFor()}],
