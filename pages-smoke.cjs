@@ -23,19 +23,24 @@ async function main(){const client=await request.newContext({ignoreHTTPSErrors:f
  p.on("console",m=>{if(m.type()==="error")problems.push("console: "+m.text())});
  p.on("requestfailed",r=>{if(r.url().startsWith(expectedBase))problems.push("request: "+r.url()+" "+r.failure()?.errorText)});
  p.on("response",r=>{if(r.url().startsWith(expectedBase)&&r.status()>=400)problems.push("HTTP "+r.status()+" "+r.url())});
- try{const target=url("interfaces/campus.html"),resp=await p.goto(target,{waitUntil:"load",timeout:35000}),ok=!!resp&&resp.status()===200&&await p.locator('[data-section="network"]').count()===1;
+ try{const target=url("interfaces/campus.html"),resp=await p.goto(target,{waitUntil:"load",timeout:35000}),ok=!!resp&&resp.status()===200&&await p.locator('#siteNav [data-section="network"]').count()===1;
  report("CAMPUS "+width,target,ok,{http:resp?.status()||0},t);
- if(ok){for(const [id,rel] of Object.entries(sections)){const begin=Date.now(),old=problems.length,expected=url(rel);
- try{await p.locator('[data-section="'+id+'"]').click();const iframe=p.locator("iframe.frame");await iframe.waitFor({state:"attached",timeout:12000});
- await p.waitForFunction(expected=>{const f=document.querySelector("iframe.frame");return !!f&&f.contentWindow.location.href.split("#")[0]===expected&&f.contentDocument.readyState==="complete"},expected,{timeout:18000});
- const stats=await iframe.evaluate(f=>({text:f.contentDocument.body?.innerText.length||0,chars:f.contentDocument.documentElement.outerHTML.length,src:f.contentWindow.location.href}));
- const success=stats.text>10&&stats.chars>200&&problems.length===old;
- report("NAV "+width+" "+id,expected,success,{frame:stats.src,newErrors:problems.slice(old)},begin)
+ if(ok){
+ const section=async id=>{if(width<701&&!(await p.locator("#siteNav").isVisible()))await p.locator("#menuToggle").click();await p.locator('#siteNav [data-section="'+id+'"]').click()};
+ for(const [id,rel] of Object.entries(sections)){const begin=Date.now(),old=problems.length,expected=url(rel);
+ try{await section(id);const area=p.locator('#practiceHost .practiceContent[data-practice="'+id+'"]');await area.waitFor({state:"visible",timeout:20000});
+ const stats=await area.evaluate(e=>({text:e.innerText.length,chars:e.outerHTML.length,iframes:document.querySelectorAll("iframe").length,overflow:document.documentElement.scrollWidth-window.innerWidth}));
+ const success=stats.text>10&&stats.chars>200&&stats.iframes===0&&stats.overflow<=1&&problems.length===old;
+ report("NAV "+width+" "+id,expected,success,{module:stats,newErrors:problems.slice(old)},begin)
  }catch(e){report("NAV "+width+" "+id,expected,false,{reason:e.message,newErrors:problems.slice(old)},begin)}}
- await p.locator('[data-section="network"]').click();
+ await section("knowledge");
+ report("KNOWLEDGE "+width,"#knowledge",await p.locator("#kbItems").count()===1,{},Date.now());
+ await section("network");
  report("NETWORK "+width,"#network",await p.locator("#networkSearch").count()===1,{},Date.now());
- await p.locator('[data-section="exam"]').click();
- report("EXAM "+width,"#exam",await p.locator("#assessmentResult").count()===1,{},Date.now())
+ await section("exam");
+ report("EXAM "+width,"#exam",await p.locator("#assessmentResult").count()===1,{},Date.now());
+ const geometry=await p.evaluate(()=>({w:innerWidth,scrollWidth:document.documentElement.scrollWidth,iframes:document.querySelectorAll("iframe").length}));
+ report("ARCHITECTURE "+width,"no iframe / no page overflow",geometry.iframes===0&&geometry.scrollWidth<=geometry.w+1,geometry,Date.now())
  }
  report("CONSOLE "+width,target,problems.length===0,{errors:problems},t)
  }catch(e){report("BROWSER "+width,url("interfaces/campus.html"),false,{reason:e.message,errors:problems},t)}finally{await p.close()}

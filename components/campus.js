@@ -1,15 +1,73 @@
 "use strict";
 (function(){
-const d=document,nav=d.getElementById("nav"),view=d.getElementById("view"),title=d.getElementById("pageTitle"),summary=d.getElementById("progressSummary");
-const sections=[["home","Практикумы"],["sus","СУС"],["scan","Scan it"],["topology","Топология и МУС"],["flows","Потоки"],["advanced","XLSX / MIX / GUT"],["network","Глобальный граф"],["exam","Аттестация"]];
-const urls={sus:"sus/index.html",scan:"sus/scan-it.html",topology:"topology.html",flows:"flows.html",advanced:"advanced.html#straight"};
+const d=document,nav=d.getElementById("siteNav"),view=d.getElementById("view"),title=d.getElementById("pageTitle"),summary=d.getElementById("progressSummary");
+const sections=[["home","Практикумы"],["knowledge","База знаний"],["facts","Факты"],["entities","Сущности"],["procedures","Инструкции"],["sources","Источники"],["gaps","Пробелы"],["trainer","Тренажёр знаний"],["sus","СУС"],["scan","Scan it"],["topology","Топология и МУС"],["flows","Потоки"],["advanced","XLSX / MIX / GUT"],["network","Глобальный граф"],["exam","Аттестация"]];
+const standalone={sus:"sus/index.html",scan:"sus/scan-it.html",topology:"topology.html",flows:"flows.html",advanced:"advanced.html"};
+const lazy={
+ sus:{html:"sus/index.html",scripts:["../components/sus-scenarios.js"]},
+ scan:{html:"sus/scan-it.html",scripts:["../components/scan-it.js"]},
+ topology:{html:"topology.html",scripts:["../components/topology-labs.js"]},
+ flows:{html:"flows.html",scripts:["../components/flows.js"]},
+ advanced:{html:"advanced.html",scripts:["../components/advanced-scenarios.js","../components/advanced-workbench.js"]}
+};
+let token=0,activeCleanup=null,searchTerm="",category="",sourceFilter="";
 function el(tag,into,txt,cls){const x=d.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;into.append(x);return x}
 function btn(into,txt,fn,cls){const x=el("button",into,txt,cls||"ghost");x.type="button";x.onclick=fn;return x}
 function progress(){const x=OZON_PROGRESS.get();summary.textContent="Выпрямление: "+(x.straight.completed?"завершено":x.straight.applied?"постконтроль":"не завершено")+" · Аттестация: "+(x.assessment.passed?"PASS":"не пройдена")}
-function activate(id){if(!sections.some(x=>x[0]===id))id="home";history.replaceState(null,"","#"+id);for(const n of nav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");title.textContent=sections.find(x=>x[0]===id)[1];view.replaceChildren();progress();if(urls[id]){const area=el("section",view);el("p",area,"Практикум открыт внутри общей оболочки. Используются исходные страницы и их регрессионные тесты.","hint");const f=el("iframe",area);f.className="frame";f.title="Практикум "+id;f.src=urls[id];return}if(id==="network")return network();if(id==="exam")return exam();home()}
-for(const [id,name] of sections){const x=btn(nav,name,()=>activate(id),"navitem");x.dataset.section=id}
-window.addEventListener("hashchange",()=>activate(location.hash.slice(1)));window.addEventListener("storage",progress);
-function home(){const s=el("section",view);el("h3",s,"Выберите рабочую задачу");el("p",s,"СУС, МУС, логистические цепочки, импорт шутов, GUT и практическая проверка собраны в одном навигаторе. Все изменения — только в браузере.");const a=el("div",s);a.className="actions";for(const [id,name] of sections.slice(1))btn(a,name,()=>activate(id),"action");const p=el("section",view);el("h3",p,"Локальный прогресс");el("p",p,OZON_PROGRESS.storageAvailable()?"Состояние сохраняется в этом браузере.":"Хранилище браузера недоступно: прогресс может не сохраняться.","hint");btn(p,"Сбросить учебный прогресс",()=>{if(confirm("Сбросить результаты выпрямления и аттестации?")){OZON_PROGRESS.reset();activate("home")}})}
+function route(){let s=decodeURIComponent(location.hash.slice(1)||"home");if(s.startsWith("advanced/"))return ["advanced",s.slice(9)];if(s.startsWith("flows/"))return ["flows",s.slice(6)];if(sections.some(x=>x[0]===s))return [s,""];return ["home",""]}
+function change(id,tab){const [from]=route();if(from!==id){searchTerm="";category="";if(id!=="facts")sourceFilter=""}history.pushState(null,"","#"+id+(tab?"/"+tab:""));activate()}
+function clean(){token++;if(activeCleanup){try{activeCleanup()}catch(e){console.error(e)}activeCleanup=null}window.onpopstate=null;window.onhashchange=null;view.replaceChildren()}
+function activate(){const [id,tab]=route();clean();for(const n of nav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");title.textContent=sections.find(x=>x[0]===id)[1];progress();
+ if(lazy[id]){mount(id,tab,token);return}if(id==="network")return network();if(id==="exam")return exam();if(id==="trainer")return trainer();if(["knowledge","facts","entities","procedures","sources","gaps"].includes(id))return knowledge(id);home()}
+for(const [id,name] of sections){const x=btn(nav,name,()=>{change(id);nav.classList.remove("open");menu.setAttribute("aria-expanded","false")},"navitem");x.dataset.section=id}
+const menu=d.getElementById("menuToggle");menu.onclick=()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open))};
+window.addEventListener("popstate",activate);window.addEventListener("hashchange",activate);
+function home(){const s=el("section",view);el("h3",s,"Выберите рабочую задачу");el("p",s,"База знаний и учебные практикумы работают в одном приложении. Все изменения — только в браузере.");const a=el("div",s);a.className="actions";for(const [id,name] of sections.slice(1))btn(a,name,()=>change(id),"action");const p=el("section",view);el("h3",p,"Локальный прогресс");el("p",p,OZON_PROGRESS.storageAvailable()?"Состояние сохраняется в этом браузере.":"Хранилище браузера недоступно: прогресс может не сохраняться.","hint");btn(p,"Сбросить учебный прогресс",()=>{if(confirm("Сбросить результаты выпрямления и аттестации?")){OZON_PROGRESS.reset();activate()}})}
+function knowledge(id){
+ const db=window.OZON_KB;const s=el("section",view);s.id="knowledgePane";
+ const controls=el("div",s);controls.className="knowledgeControls";const search=el("input",controls);search.id="kbSearch";search.type="search";search.placeholder="Поиск по тексту, ID или источнику";search.value=searchTerm;
+ const select=el("select",controls);select.id="kbCategory";for(const [v,label] of [["","Все классы"],["CORE","CORE"],["EXP","EXP"],["SYS","SYS"],["ADJ","ADJ"],["HIST","HIST"],["PLAN","PLAN"],["MODEL","MODEL"]]){const opt=el("option",select,label);opt.value=v}select.value=category;
+ btn(controls,"Экспорт JSON",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=d.createElement("a");a.href=u;a.download="OzonKB.json";a.click();URL.revokeObjectURL(u)});
+ const tabs=el("div",s);tabs.className="kbTabs";for(const key of ["knowledge","facts","entities","procedures","sources","gaps"]){const name=sections.find(x=>x[0]===key)[1],b=btn(tabs,name,()=>change(key));b.setAttribute("aria-current",String(id===key))}
+ const items=el("div",s);items.id="kbItems";
+ const matches=x=>String(x).toLocaleLowerCase("ru").includes(searchTerm.toLocaleLowerCase("ru"));
+ const sourceName=id=>db.sources.find(x=>x.id===id)?.title||id;
+ function render(){items.replaceChildren();let rows=[];
+ const card=(heading,text,extra)=>{const a=el("article",items);a.className="kbCard";el("strong",a,heading);if(text)el("p",a,text);if(extra)el("small",a,extra);return a};
+ if(id==="knowledge"){el("h3",items,"Структура базы знаний");const grid=el("div",items);grid.className="kbStats";for(const [k,n] of [["Факты",db.facts.length],["Сущности",db.entities.length],["Инструкции",db.procedures.length],["Связи",db.relations.length],["Источники",db.sources.length],["Пробелы",db.gaps.length]]){const box=el("article",grid);box.className="kbCard";el("strong",box,String(n));el("p",box,k)}el("p",items,"Источники и статусы записей отделены от учебных моделей. Восстановление OZ-001–221 ещё не подтверждено.");return}
+ if(id==="facts"){rows=db.facts.filter(x=>(!category||x.category===category)&&(!sourceFilter||x.source===sourceFilter)&&matches(x.id+" "+x.text+" "+sourceName(x.source)));for(const x of rows)card(x.id+" · "+x.category,x.text,sourceName(x.source)+" · "+x.status+(x.pages?" · стр. "+x.pages:""))}
+ if(id==="entities"){rows=db.entities.filter(x=>matches(x.id+" "+x.name));for(const x of rows)card(x.id,x.name,"Сущность базы знаний")}
+ if(id==="procedures"){rows=db.procedures.filter(x=>matches(x.id+" "+x.name+" "+x.steps.join(" ")));for(const x of rows){const a=card(x.id+" · "+x.name,"",sourceName(x.source)+" · стр. "+x.pages);const toggle=btn(a,"Открыть шаги",()=>{list.hidden=!list.hidden});const list=el("ol",a);list.hidden=true;for(const step of x.steps)el("li",list,step)}}
+ if(id==="sources"){rows=db.sources.filter(x=>matches(x.id+" "+x.title));for(const x of rows){const a=card(x.id,x.title,x.pages?x.pages+" страниц":"Экспертный источник");btn(a,"Связанные факты",()=>{sourceFilter=x.id;change("facts")})}}
+ if(id==="gaps"){rows=db.gaps.filter(x=>matches(x.id+" "+x.question));for(const x of rows)card(x.id,x.question,"Вопрос ещё не закрыт")}
+ if(!rows.length&&id!=="knowledge")el("p",items,"Записи не найдены.","hint")}
+ search.oninput=()=>{searchTerm=search.value;render()};select.onchange=()=>{category=select.value;render()};render()
+}
+async function mount(id,tab,lease){
+ const cfg=lazy[id],host=el("section",view);host.className="practice";host.id="practiceHost";el("p",host,"Загрузка учебного модуля…","hint");
+ try{
+ const response=await fetch(new URL(cfg.html,d.baseURI));if(!response.ok)throw Error("HTTP "+response.status);const html=await response.text();if(lease!==token)return;
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ const shell=el("div",host);shell.className="practiceContent";shell.dataset.practice=id;
+ const header=doc.querySelector("header");if(header){const heading=el("div",shell);heading.className="practiceHeading";heading.textContent=(header.querySelector("strong")?.textContent||sections.find(x=>x[0]===id)[1]).trim()}
+ for(const child of [...doc.body.children]){if(child.tagName==="HEADER"){const actions=[...child.querySelectorAll("button")];if(actions.length){const toolbar=el("div",shell);toolbar.className="practiceToolbar";for(const action of actions)toolbar.append(d.importNode(action,true))}continue}if(child.tagName==="SCRIPT"||child.tagName==="LINK")continue;
+ const clone=d.importNode(child,true);if(clone.matches("footer")){clone.querySelectorAll("a[href]").forEach(a=>a.remove())}shell.append(clone)}
+ 
+ if(lease!==token)return;
+ const scripts=[];for(const source of cfg.scripts){const res=await fetch(new URL(source,d.baseURI));if(!res.ok)throw Error(source+" HTTP "+res.status);scripts.push(await res.text());if(lease!==token)return}
+ // Isolated closures preserve the original educational logic while avoiding global variables and cross-module handlers.
+ const initialTab=tab|| (id==="advanced"?"xlsx":id==="flows"?"tasks":"");let localTab=initialTab;
+ const fakeHistory={pushState:(_s,_t,hash)=>{localTab=String(hash).replace(/^#/,"");history.pushState(null,"","#"+id+"/"+localTab)},replaceState:(_s,_t,hash)=>{localTab=String(hash).replace(/^#/,"");history.replaceState(null,"","#"+id+"/"+localTab)}};
+ const fakeLocation={get hash(){return "#"+localTab},reload(){change(id,localTab)}};
+ const fn=new Function("document","window","location","history","OZON_PROGRESS","OZON_ADVANCED_GRAPHS","OZON_SCENARIOS","SUS_SCENARIOS","FLOW_DATA","readXlsx",scripts.join("\n")+"\n//# sourceURL=ozonkb-"+id+".js");
+ const scopedDoc=new Proxy(d,{get(target,key){if(key==="getElementById")return key=>shell.querySelector("#"+CSS.escape(key));if(key==="querySelector")return selector=>shell.querySelector(selector);if(key==="querySelectorAll")return selector=>shell.querySelectorAll(selector);const value=Reflect.get(target,key,target);return typeof value==="function"?value.bind(target):value}});
+ const fakeWindow={onpopstate:null,onhashchange:null,OZON_PROGRESS:window.OZON_PROGRESS};
+ fn(scopedDoc,fakeWindow,fakeLocation,fakeHistory,window.OZON_PROGRESS,window.OZON_ADVANCED_GRAPHS,window.OZON_SCENARIOS,window.SUS_SCENARIOS,window.FLOW_DATA,window.readXlsx);
+ activeCleanup=()=>{fakeWindow.onpopstate=null;fakeWindow.onhashchange=null;shell.replaceChildren()};
+ host.firstElementChild?.matches(".hint")&&host.firstElementChild.remove();
+ }catch(e){if(lease===token){host.replaceChildren();el("p",host,"Не удалось загрузить практикум: "+e.message,"error");console.error(e)}}
+}
+
 const sourceEdges=(OZON_KB.relations||[]).map(r=>({from:"kb:"+r.source,to:"kb:"+r.target,label:r.type,scope:"База знаний · "+r.id}));
 for(const kind of ["direct","returns"]){const m=OZON_ADVANCED_GRAPHS[kind];for(const e of m.edges){const a=m.nodes.find(n=>n.id===e.from),b=m.nodes.find(n=>n.id===e.to);if(a&&b)sourceEdges.push({from:kind+":"+a.name,to:kind+":"+b.name,label:e.label,scope:kind==="direct"?m.source: m.source})}}
 const names=[...new Set(sourceEdges.flatMap(e=>[e.from,e.to]))],columns=5,colWidth=213,rowHeight=80;
@@ -26,6 +84,7 @@ for(const e of sourceEdges){const a=byId.get(e.from),b=byId.get(e.to);if(!a||!b|
 for(const n of indexed){if(!visible.has(n.id))continue;const item=ns("g",svg,{class:"node"+(selected===n.id?" active":""),tabindex:0,role:"button","aria-label":label(n.id),"data-entity":n.id});ns("rect",item,{x:n.x,y:n.y,width:198,height:48,rx:8,fill:n.id.startsWith("kb:")?"#e1eafa":n.id.startsWith("direct:")?"#dcf3e7":"#fdf0dc",stroke:"#6e8cac"});ns("text",item,{x:n.x+99,y:n.y+29,"text-anchor":"middle",fill:"#14253b","font-size":label(n.id).length>20?10:12},label(n.id).slice(0,31));const pick=()=>{selected=n.id;const related=sourceEdges.filter(e=>e.from===n.id||e.to===n.id);detail.textContent=label(n.id)+"\n"+related.map(e=>e.scope+" — "+label(e.from)+" → "+label(e.to)+" · "+e.label).join("\n");render()};item.addEventListener("click",pick);item.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick()}})}
 el("span",s,visible.size+" из "+names.length+" вершин · "+sourceEdges.length+" записанных связей","hint").id="graphCount"}
 search.oninput=()=>{const old=s.querySelector("#graphCount");if(old)old.remove();render()};render()}
+
 const cases=[
 {q:"Вы меняете транзитный узел после проверки маршрута. Что необходимо сделать?",opts:["Сохранить старые отметки проверок","Сбросить прежние подтверждения и проверить новую цепочку"],right:1},
 {q:"Мультипостинг в целевой модели GUT представлен как:",opts:["GUT-экземпляры внутри package","Следующий этап после монопостинга"],right:0},
@@ -37,5 +96,9 @@ function exam(){const s=el("section",view);el("h3",s,"Практическая �
 const saved=OZON_PROGRESS.get().assessment;el("p",s,"Обязательное практическое условие: тренажёр выпрямления должен быть завершён после всех контрольных этапов.","hint");const answers=Array.isArray(saved.answers)?saved.answers.slice(0,cases.length):[];const groups=[];
 cases.forEach((c,i)=>{const group=el("div",s);group.className="question";el("strong",group,(i+1)+". "+c.q);const buttons=el("div",group);buttons.className="choices";const row=[];c.opts.forEach((option,j)=>{const b=btn(buttons,option,()=>{answers[i]=j;row.forEach((b,k)=>b.classList.toggle("selected",k===j));OZON_PROGRESS.assessment({answers,passed:false});progress()});b.dataset.question=String(i);b.dataset.answer=String(j);b.classList.toggle("selected",answers[i]===j);row.push(b)});groups.push(row)});
 const feedback=el("p",s,"");feedback.id="assessmentResult";btn(s,"Проверить ответы",()=>{const correct=cases.filter((c,i)=>answers[i]===c.right).length,practice=OZON_PROGRESS.get().straight.completed,passed=correct===cases.length&&practice;OZON_PROGRESS.assessment({answers,passed});feedback.className=passed?"ok":"error";feedback.textContent=correct+"/"+cases.length+" правильных решений. Практикум выпрямления: "+(practice?"завершён":"НЕ завершён")+". "+(passed?"Учебная аттестация PASS.":"Аттестация не пройдена; завершите практикум с постконтролем и исправьте ошибки.");progress()},"action");if(saved.passed){feedback.className="ok";feedback.textContent="Последняя учебная аттестация: PASS"}}
-activate(location.hash.slice(1)||"home")
+
+
+function trainer(){const db=window.OZON_KB,s=el("section",view);el("h3",s,"Тренажёр знаний");el("p",s,"Выберите операции из задокументированных инструкций. Отработка не меняет настройки СУС.","hint");
+for(const t of db.procedures){const a=el("article",s);a.className="kbCard";el("strong",a,t.id+" · "+t.name);let at=0,errors=0;const question=el("p",a),options=el("div",a),feedback=el("p",a);options.className="choices";function next(){options.replaceChildren();if(at>=t.steps.length){question.textContent="Задание завершено";feedback.textContent="Ошибок: "+errors;btn(options,"Повторить",()=>{at=0;errors=0;next()});return}question.textContent="Шаг "+(at+1)+" из "+t.steps.length+": выберите операцию";const correct=t.steps[at];for(const op of [...new Set([correct,t.steps[(at+1)%t.steps.length],t.steps[(at+2)%t.steps.length]])].sort((a,b)=>a.localeCompare(b,"ru"))){btn(options,op,()=>{if(op===correct){at++;next()}else{errors++;feedback.textContent="Неверно. Ошибок: "+errors}})}}next()}}
+activate();
 })();

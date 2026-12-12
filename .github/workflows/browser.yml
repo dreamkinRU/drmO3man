@@ -24,3 +24,4 @@ jobs:
       - run: node advanced-test.cjs
       - run: node scenario-test.cjs
       - run: node training-test.cjs
+      - run: node spa-test.cjs
