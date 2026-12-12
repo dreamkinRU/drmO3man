@@ -1,5 +1,5 @@
 const {chromium}=require("playwright"),XLSX=require("xlsx"),{pathToFileURL}=require("url"),path=require("path");
-(async()=>{const browser=await chromium.launch();try{for(const width of [1280,390]){const p=await browser.newPage({viewport:{width,height:844}}),errors=[];p.on("pageerror",e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve("interfaces/advanced.html")).href);
+(async()=>{const browser=await chromium.launch();try{for(const width of [1280,400]){const p=await browser.newPage({viewport:{width,height:width===400?890:844}}),errors=[];p.on("pageerror",e=>errors.push(e.message));await p.goto(pathToFileURL(path.resolve("interfaces/advanced.html")).href);
 const tab=id=>p.locator('[data-tab="'+id+'"]').click();
 const upload=async rows=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"Шуты");await p.locator("#xlsxFile").setInputFiles({name:"chutes.xlsx",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",buffer:XLSX.write(wb,{type:"buffer",bookType:"xlsx",compression:true})})};
 await upload([["Название","Тип","Заметка"],["A-01","Default",""],["A-03","Noread",""]]);await p.locator("#feedback").filter({hasText:"удалить 1"}).waitFor();await p.locator("#apply").click();if(await p.locator("#inventory").getByText("A-02").count())throw Error("did not apply delete");
