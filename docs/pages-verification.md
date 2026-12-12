@@ -20,3 +20,10 @@ Existing stand-alone practice URLs and legacy/index.html remain accessible for
 backward compatibility, but they are not nested in the new SPA.
 
 No PDF or raster assets are published and the workflow has read-only permissions.
+
+## Release candidate and verification isolation
+
+- Pull requests are tested on their exact checked-out SHA. The generator `tools/generate-build-info.cjs` requires `git rev-parse HEAD === GITHUB_SHA`; the UI labels this time as a CI checkout timestamp only, **not** a production build/deployment timestamp.
+- Browser CI includes a downloadable `drmlthelper-preview` artifact containing real desktop/mobile Chromium dashboard screenshots and static site files. This is a local HTTP preview, not a hosted GitHub Pages deployment.
+- The current published site continues to represent main, not Draft PR #17. Do not claim Pages verification for PR until a permitted deployment has actually happened.
+- After separate permission to merge and Pages publish, run the existing `GitHub Pages HTTPS verification` workflow on the published main revision and compare its reported live response with the deployed Git SHA. A successful pre-merge CI does not replace this check.
