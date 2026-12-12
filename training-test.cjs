@@ -21,6 +21,9 @@ try{for(const width of [1280,390]){
  if(await p.locator("#straightPost-0").isChecked())throw Error("stale postchecks");
  await p.locator("#straightFinish").click();
  await p.locator("#straightState").filter({hasText:"Сначала примените"}).waitFor();
+ for(const id of ["ownership","settings","logical","adjacent","rollback"])await p.locator("#straightCheck-"+id).check();
+ await p.locator("#straightApply").click();for(let i=0;i<4;i++)await p.locator("#straightPost-"+i).check();
+ await p.locator("#straightFinish").click();await p.locator("#straightState").filter({hasText:"Практикум завершён"}).waitFor();
  await p.goto(pathToFileURL(path.resolve("interfaces/campus.html")).href);
  await p.locator('[data-section="network"]').click();
  await p.locator("#networkSearch").fill("УШК");
