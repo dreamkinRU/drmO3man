@@ -39,6 +39,7 @@ await page.locator("#globalSearch").fill("");
 await page.setViewportSize({width:width===320?320:width,height:480});await geom();
 const closedMain=await page.locator(".siteMain").evaluate(e=>e.getBoundingClientRect());
 await page.locator("#menuToggle").click();assert.equal(await page.locator("#menuToggle").getAttribute("aria-expanded"),"true");
+await page.screenshot({path:"reports/ui-visual/rail-"+width+"-expanded.png",animations:"disabled"});
 const openGeometry=await page.evaluate(()=>({main:document.querySelector(".siteMain").getBoundingClientRect().toJSON(),rail:document.querySelector(".siteSidebar").getBoundingClientRect().toJSON(),footer:document.querySelector(".appFooter").getBoundingClientRect().toJSON()}));
 if(width<=700){assert(Math.abs(openGeometry.main.width-closedMain.width)<=2,"mobile expansion must not compress content");assert(openGeometry.rail.right>openGeometry.main.left,"mobile rail overlays content");assert(openGeometry.rail.width>=140,"expanded rail is legible")}
 await geom();await page.locator("#siteNav [data-section=terms]").click();assert.equal(await page.locator("#menuToggle").getAttribute("aria-expanded"),"false","navigation collapses menu");assert.equal(await page.locator("body").evaluate(e=>e.classList.contains("railOpen")),false,"railOpen cleared after navigation");
