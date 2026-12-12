@@ -17,3 +17,5 @@ jobs:
       - run: node scan-it-test.cjs
 
       - run: node sus-scenarios-test.cjs
+
+      - run: node topology-labs-test.cjs
