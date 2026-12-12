@@ -268,3 +268,8 @@ body.railOpen .railGroupTitle{visibility:visible}
 .railLabel,body.railOpen .railLabel{display:flex;flex-direction:column;grid-column:2;grid-row:1;min-width:0;visibility:hidden;line-height:1.15;white-space:nowrap;overflow:hidden}
 body.railOpen .railLabel{visibility:visible}.railLabel strong{font-size:11px;font-weight:600}.railLabel small{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 @media(min-width:701px){.siteNav .navitem,body.railOpen .siteNav .navitem{height:40px;min-height:40px}}
+
+/* Compact rail control and non-redundant footer captions. */
+.railToggle,body.railOpen .railToggle{width:24px;height:24px;min-height:24px;padding:3px;border-radius:5px;margin:6px 0 12px calc((var(--drm-rail-w) - 31px)/2)}
+.railToggle svg{width:16px;height:16px}
+.footerAccessible{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
