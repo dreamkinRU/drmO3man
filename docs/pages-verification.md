@@ -27,3 +27,9 @@ No PDF or raster assets are published and the workflow has read-only permissions
 - Browser CI includes a downloadable `drmlthelper-preview` artifact containing real desktop/mobile Chromium dashboard screenshots and static site files. This is a local HTTP preview, not a hosted GitHub Pages deployment.
 - The current published site continues to represent main, not Draft PR #17. Do not claim Pages verification for PR until a permitted deployment has actually happened.
 - After separate permission to merge and Pages publish, run the existing `GitHub Pages HTTPS verification` workflow on the published main revision and compare its reported live response with the deployed Git SHA. A successful pre-merge CI does not replace this check.
+
+## Additional release evidence checks
+
+The Browser workflow checks 11 real PNG screenshots: five viewport sizes (1440, 960 × 1648 to approximate reference aspect ratio, 768, 390, 320 CSS pixels) in both dark/light themes, plus 844 × 390 landscape. `tools/verify-preview-evidence.cjs` validates PNG signatures, sizes, different byte hashes for both themes, source SHA and checkout-generated timestamp, and writes `reports/preview-manifest.json`. This is a **visual-regression evidence manifest**, not a pixel-perfect approval or a hosted deployment.
+
+The 320px expanded rail must overlay the main panel without reducing its usable width. CI also checks 480px short-height and 844×390 landscape, with independently fixed header and footer and viewport-contained critical cards. The production Pages publish still requires a verified deployment path; pre-merge artifacts alone are never described as live.
