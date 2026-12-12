@@ -6,11 +6,11 @@ const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,"h
 const start=()=>new Promise(resolve=>server.listen(0,"127.0.0.1",()=>resolve("http://127.0.0.1:"+server.address().port+"/")));
 (async()=>{const base=await start(),browser=await chromium.launch();
 try{for(const width of [1280,390]){const page=await browser.newPage({viewport:{width,height:844}}),errors=[];
-page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
+page.setDefaultTimeout(8500);page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
 page.on("response",r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
 await page.goto(base+"index.html",{waitUntil:"load"});await page.locator("#kbItems").waitFor();
 assert((await page.url()).includes("interfaces/campus.html#knowledge"),"root routes to SPA");
-async function open(id){if(width<701&&!(await page.locator("#siteNav").isVisible()))await page.locator("#menuToggle").click();await page.locator('#siteNav [data-section="'+id+'"]').click()}
+async function open(id){console.log("SPA checkpoint "+width+" "+id);if(width<701&&!(await page.locator("#siteNav").isVisible()))await page.locator("#menuToggle").click();await page.locator('#siteNav [data-section="'+id+'"]').click()}
 async function geom(){const a=await page.evaluate(()=>({w:window.innerWidth,doc:document.documentElement.scrollWidth,iframes:document.querySelectorAll("iframe").length}));assert.equal(a.iframes,0,"iframe forbidden");assert(a.doc<=a.w+1,"horizontal overflow "+JSON.stringify(a))}
 await geom();await open("facts");await page.locator("#kbSearch").fill("OZ-222");await page.locator("#kbItems").getByText("OZ-222",{exact:false}).waitFor();await geom();
 await open("entities");await page.locator("#kbItems").getByText("ENT-111",{exact:false}).waitFor();

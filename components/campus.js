@@ -15,7 +15,7 @@ function el(tag,into,txt,cls){const x=d.createElement(tag);if(txt!==undefined)x.
 function btn(into,txt,fn,cls){const x=el("button",into,txt,cls||"ghost");x.type="button";x.onclick=fn;return x}
 function progress(){const x=OZON_PROGRESS.get();summary.textContent="Выпрямление: "+(x.straight.completed?"завершено":x.straight.applied?"постконтроль":"не завершено")+" · Аттестация: "+(x.assessment.passed?"PASS":"не пройдена")}
 function route(){let s=decodeURIComponent(location.hash.slice(1)||"home");if(s.startsWith("advanced/"))return ["advanced",s.slice(9)];if(s.startsWith("flows/"))return ["flows",s.slice(6)];if(sections.some(x=>x[0]===s))return [s,""];return ["home",""]}
-function change(id,tab){history.pushState(null,"","#"+id+(tab?"/"+tab:""));activate()}
+function change(id,tab){const [from]=route();if(from!==id){searchTerm="";category="";if(id!=="facts")sourceFilter=""}history.pushState(null,"","#"+id+(tab?"/"+tab:""));activate()}
 function clean(){token++;if(activeCleanup){try{activeCleanup()}catch(e){console.error(e)}activeCleanup=null}window.onpopstate=null;window.onhashchange=null;view.replaceChildren()}
 function activate(){const [id,tab]=route();clean();for(const n of nav.children)n.setAttribute("aria-current",n.dataset.section===id?"page":"false");title.textContent=sections.find(x=>x[0]===id)[1];progress();
  if(lazy[id]){mount(id,tab,token);return}if(id==="network")return network();if(id==="exam")return exam();if(id==="trainer")return trainer();if(["knowledge","facts","entities","procedures","sources","gaps"].includes(id))return knowledge(id);home()}
