@@ -18,7 +18,7 @@ async function main(){const client=await request.newContext({ignoreHTTPSErrors:f
  try{for(const p of pages){const html=await http(client,p,"PAGE");if(!html)continue;for(const m of html.matchAll(/<(?:script|link)\b[^>]*>/gi)){const at=m[0].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);if(!at||!/\.(?:js|css)(?:[?#]|$)/i.test(at[1]))continue;assets.add(url(new URL(at[1],url(p)).href))}}for(const asset of [...assets].sort())await http(client,asset,"ASSET")}
  finally{await client.dispose()}
  const browser=await chromium.launch();
- try{for(const width of [1280,390]){const p=await browser.newPage({viewport:{width,height:844},serviceWorkers:"block"}),problems=[],t=Date.now();
+ try{for(const width of [1280,400]){const p=await browser.newPage({viewport:{width,height:844},serviceWorkers:"block"}),problems=[],t=Date.now();
  p.on("pageerror",e=>problems.push("uncaught: "+e.message));
  p.on("console",m=>{if(m.type()==="error")problems.push("console: "+m.text())});
  p.on("requestfailed",r=>{if(r.url().startsWith(expectedBase))problems.push("request: "+r.url()+" "+r.failure()?.errorText)});

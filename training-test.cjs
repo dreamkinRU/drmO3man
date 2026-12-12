@@ -1,6 +1,6 @@
 const {chromium}=require("playwright"),{pathToFileURL}=require("url"),path=require("path");
 (async()=>{const browser=await chromium.launch();
-try{for(const width of [1280,390]){
+try{for(const width of [1280,400]){
  const p=await browser.newPage({viewport:{width,height:844}}),errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(pathToFileURL(path.resolve("interfaces/advanced.html")).href);
  await p.locator('[data-tab="straight"]').click();

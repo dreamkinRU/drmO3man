@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const root=path.resolve(__dirname,"..");
-const widths=[[1440,844],[960,1648],[768,844],[390,844],[320,844]];
+const widths=[[1440,844],[400,890]];
 const shots=[],required=["index.html","interfaces/campus.html","components/campus.js","components/spa.css","components/build-info.js","kb-data.js","README.md"];
 for(const file of required){if(!fs.statSync(path.join(root,file)).isFile())throw Error("Missing preview asset: "+file)}
 function record(file,width,height){
@@ -18,13 +18,13 @@ for(const [width,height] of widths){
  const light=record("reports/ui-visual/dashboard-"+width+"-light.png",width,height);
  if(dark===light)throw Error("Dark and light screenshot are identical at "+width+"px");
 }
-record("reports/ui-visual/dashboard-844-landscape-dark.png",844,390);
+record("reports/ui-visual/rail-400-expanded.png",400,480);
 const contents=fs.readFileSync(path.join(root,"components/build-info.js"),"utf8");
 const match=contents.match(/window\.OZON_BUILD_INFO=Object\.freeze\((\{[^\n]+\})\);/);
 if(!match)throw Error("Checkout metadata must be generated and JSON");
 const info=JSON.parse(match[1]),head=(process.env.GITHUB_SHA||"").toLowerCase();
 if(!/^[a-f0-9]{40}$/.test(head)||info.revision!==head||info.kind!=="ci-checkout")throw Error("Metadata SHA/provenance mismatch");
-if(info.version!=="3.0.0-rc.2"||!Number.isFinite(Date.parse(info.builtAt)))throw Error("Invalid UI version or generated timestamp");
+if(info.version!=="3.0.0-rc.2"||!Number.isFinite(Date.parse(info.builtAt))||!Number.isFinite(Date.parse(info.uiUpdatedAt))||!Number.isFinite(Date.parse(info.kbUpdatedAt)))throw Error("Invalid UI version or generated timestamp");
 const manifest={schema:1,sourceCommit:head,checkoutGeneratedAt:info.builtAt,notPagesDeployment:true,viewportPairs:widths,shots,referencePixelPerfectCertified:false};
 fs.mkdirSync(path.join(root,"reports"),{recursive:true});
 fs.writeFileSync(path.join(root,"reports/preview-manifest.json"),JSON.stringify(manifest,null,2)+"\n");

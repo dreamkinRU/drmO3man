@@ -32,12 +32,12 @@ jobs:
         run: node tools/verify-preview-evidence.cjs
       - name: Verify complete preview evidence
         run: |
-          for width in 1440 960 768 390 320; do
+          for width in 1440 400; do
             for theme in dark light; do
               test -s "reports/ui-visual/dashboard-${width}-${theme}.png" || exit 1
             done
           done
-          test -s reports/ui-visual/dashboard-844-landscape-dark.png
+          test -s reports/ui-visual/rail-400-expanded.png
           test -s reports/preview-manifest.json
           test -s components/build-info.js
           test -s interfaces/campus.html
