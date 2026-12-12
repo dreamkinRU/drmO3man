@@ -10,7 +10,7 @@ page.setDefaultTimeout(8500);page.on("pageerror",e=>errors.push(e.message));page
 page.on("response",r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
 await page.goto(base+"index.html",{waitUntil:"load"});await page.locator("#dashboardPane").waitFor();
 assert((await page.url()).includes("interfaces/campus.html#dashboard"),"root routes to SPA");
-async function open(id){console.log("SPA checkpoint "+width+" "+id);if(await page.locator('#siteNav [data-section="'+id+'"]').evaluate(e=>getComputedStyle(e).display==="none"))await page.locator("#menuToggle").click();await page.locator('#siteNav [data-section="'+id+'"]').click()}
+async function open(id){console.log("SPA checkpoint "+width+" "+id);const target=page.locator('#siteNav [data-section="'+id+'"],#quickNav [data-section="'+id+'"]');assert.equal(await target.count(),1,"unique navigation "+id);await target.click()}
 async function geom(){const a=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth,iframes:document.querySelectorAll("iframe").length,bad:[...document.querySelectorAll(".statCard,.dashboardLink,.siteTop,.siteMain")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+2||r.left< -2)}).slice(0,5).map(e=>({type:e.className,x:e.getBoundingClientRect().x,right:e.getBoundingClientRect().right}))}));assert.equal(a.iframes,0,"iframe forbidden");assert(a.doc<=a.w+1,"horizontal overflow "+JSON.stringify(a));assert.deepEqual(a.bad,[],"critical UI elements must fit viewport")}
 // Real Chromium UI contract: default dark, reference layout, theme persistence, and checked-out build provenance.
 const info=await page.evaluate(()=>window.OZON_BUILD_INFO);
@@ -20,7 +20,7 @@ if(info.kind==="ci-checkout"){assert.equal(info.revision,process.env.GITHUB_SHA,
 assert.equal(await page.locator("html").getAttribute("data-theme"),"dark","dark theme default");
 assert.equal(await page.locator(".dashboardReferences .dashboardLink").count(),4,"all four reference sections");
 assert.equal(await page.locator(".dashboardTools .dashboardLink").count(),6,"all six workflow shortcuts");
-assert.equal(await page.locator("#siteNav [data-section=dashboard]").count(),0,"home house absent from rail");
+assert.equal(await page.locator("#siteNav [data-section=dashboard]").count(),0,"home house absent from rail");assert.equal(await page.locator("#siteNav .railGroup").count(),3);assert.equal(await page.locator("#siteNav button svg").count(),12);assert.equal(await page.locator(".appHeader #globalSearch").count(),1);assert.equal(await page.locator(".appHeader #menuToggle").count(),0);assert.equal(await page.locator("#quickNav [data-section]").count(),6);
 const darkHeader=await page.locator(".appHeader").evaluate(e=>getComputedStyle(e).backgroundColor);
 await fs.mkdir("reports/ui-visual",{recursive:true});
 await page.screenshot({path:"reports/ui-visual/dashboard-"+width+"-dark.png",animations:"disabled"});

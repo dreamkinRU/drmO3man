@@ -11,7 +11,7 @@ const lazy={
  advanced:{html:"advanced.html",scripts:["../components/advanced-scenarios.js","../components/advanced-workbench.js"]}
 };
 const quickNav=d.getElementById("quickNav"),buildInfo=window.OZON_BUILD_INFO||{};
-const quickSections=["sus","topology","scan","flows","network"];
+const quickSections=["sus","topology","scan","flows","network","advanced"];
 let token=0,activeCleanup=null,searchTerm="",category="",sourceFilter="";
 const db=window.OZON_KB;
 const icons={dashboard:"⌂",knowledge:"▤",terms:"А-Я",faq:"?",directories:"▱",facts:"▤",entities:"◇",procedures:"≡",sources:"◫",gaps:"!",home:"▦",trainer:"✧",sus:"⚙",scan:"▥",topology:"⬡",flows:"⑂",advanced:"▣",network:"⑂",exam:"◈"};
