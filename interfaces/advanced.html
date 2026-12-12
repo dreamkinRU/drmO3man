@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Расширенный практикум OzonKB</title><link rel="stylesheet" href="../components/sus.css"><style>
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:white}.nav button[aria-current="page"]{background:#123d73}
+main{display:block;padding:12px}section{max-width:1100px;margin:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid2 >div{min-width:0}.source{font-size:13px;color:#516173;margin:10px 0}
+#preview,#inventory{width:100%;border-collapse:collapse}
+#preview td,#preview th,#inventory td,#inventory th{border-bottom:1px solid #d5dce5;padding:7px;text-align:left}
+#feedback{white-space:pre-wrap;min-height:1.5em}
+#mapWrap,#editorMapWrap{overflow-x:auto;border:1px solid #dce5ef;border-radius:8px;background:#fff}
+#graph{min-width:850px;display:block}
+#graph [data-node],#editorMap [data-cell]{cursor:pointer}
+#graph .selected rect,#editorMap .selected rect{stroke-width:3}
+#graph .edge.selected{stroke-width:3}
+#detail{border-left:3px solid #005bff;padding:12px;background:#eef3ff;min-height:80px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#inventory{margin:12px 0}input,select{max-width:100%}button{max-width:100%}
+</style></head><body><header><strong>OzonKB · практикум</strong><a href="../index.html">База знаний</a><a href="flows.html">Прежние карты</a></header>
+<nav class="nav" id="tabs" aria-label="Практикумы"></nav><main id="lab"></main><footer>Учебная модель. Данные не отправляются в СУС, МУС, АХ, WMS. Ни один рабочий маршрут не изменяется.</footer>
+<script src="../data/advanced-graphs.js"></script><script src="../components/xlsx-reader.js"></script><script src="../components/advanced-workbench.js"></script></body></html>
