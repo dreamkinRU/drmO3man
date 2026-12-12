@@ -422,7 +422,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-275",
@@ -430,7 +430,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-276",
@@ -438,7 +438,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-277",
@@ -446,7 +446,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-278",
@@ -454,7 +454,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-279",
@@ -462,7 +462,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-280",
@@ -470,7 +470,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "ADJ",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-281",
@@ -478,7 +478,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "5"
     },
     {
       "id": "OZ-282",
@@ -486,7 +486,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "5"
     },
     {
       "id": "OZ-283",
@@ -494,7 +494,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "5"
     },
     {
       "id": "OZ-284",
@@ -502,7 +502,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-285",
@@ -510,7 +510,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-286",
@@ -518,7 +518,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "6"
     },
     {
       "id": "OZ-287",
@@ -526,7 +526,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-288",
@@ -534,7 +534,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-289",
@@ -542,7 +542,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-290",
@@ -550,7 +550,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-291",
@@ -558,7 +558,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-292",
@@ -566,7 +566,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-293",
@@ -574,7 +574,7 @@ window.OZON_KB = {
       "source": "SRC-INT-002",
       "category": "PLAN",
       "status": "planned",
-      "pages": null
+      "pages": "7"
     },
     {
       "id": "OZ-294",
@@ -582,7 +582,7 @@ window.OZON_KB = {
       "source": "SRC-INT-001",
       "category": "PLAN",
       "status": "planned",
-      "pages": null
+      "pages": "11"
     },
     {
       "id": "OZ-295",
@@ -590,7 +590,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "2"
     },
     {
       "id": "OZ-296",
@@ -598,7 +598,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "4"
     },
     {
       "id": "OZ-297",
@@ -606,7 +606,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "CORE",
       "status": "documented",
-      "pages": null
+      "pages": "4"
     },
     {
       "id": "OZ-298",
@@ -614,7 +614,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-299",
@@ -622,7 +622,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-300",
@@ -630,7 +630,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-301",
@@ -638,7 +638,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-302",
@@ -646,7 +646,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "9"
     },
     {
       "id": "OZ-303",
@@ -654,7 +654,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "SYS",
       "status": "documented",
-      "pages": null
+      "pages": "10"
     },
     {
       "id": "OZ-304",
@@ -662,7 +662,7 @@ window.OZON_KB = {
       "source": "SRC-INT-004",
       "category": "PLAN",
       "status": "planned",
-      "pages": null
+      "pages": "9"
     }
   ],
   "entities": [
@@ -700,35 +700,59 @@ window.OZON_KB = {
     },
     {
       "id": "ENT-116",
-      "name": "SON"
+      "name": "SON",
+      "description": "Потребность перемещения: инициатор, состав и целевое место назначения.",
+      "source": "SRC-INT-002",
+      "pages": "5"
     },
     {
       "id": "ENT-117",
-      "name": "GUT"
+      "name": "GUT",
+      "description": "Цифровая сущность одного цикла использования тары или единицы материальной ценности.",
+      "source": "SRC-INT-002",
+      "pages": "5"
     },
     {
       "id": "ENT-118",
-      "name": "Pandora"
+      "name": "Pandora",
+      "description": "Мастер-система GUT.",
+      "source": "SRC-INT-002",
+      "pages": "7"
     },
     {
       "id": "ENT-119",
-      "name": "Трип-контейнер"
+      "name": "Трип-контейнер",
+      "description": "Факт состава транспорта; ключ SystemId + ExternalId.",
+      "source": "SRC-INT-002",
+      "pages": "5"
     },
     {
       "id": "ENT-120",
-      "name": "Трансфер ТК v2"
+      "name": "Трансфер ТК v2",
+      "description": "Отдельная сущность перемещения состава; ACTIVE, ARRIVED, PROCESSING, COMPLETED.",
+      "source": "SRC-INT-002",
+      "pages": "5"
     },
     {
       "id": "ENT-121",
-      "name": "RDF"
+      "name": "RDF",
+      "description": "Направление возвратной доставки, определяющее поток предмета.",
+      "source": "SRC-INT-004",
+      "pages": "9"
     },
     {
       "id": "ENT-122",
-      "name": "returns-godfather"
+      "name": "returns-godfather",
+      "description": "При постановке на возврат запрашивает назначение у returns-director.",
+      "source": "SRC-INT-004",
+      "pages": "9"
     },
     {
       "id": "ENT-123",
-      "name": "returns-director"
+      "name": "returns-director",
+      "description": "Определяет RDF и последнюю милю до публикации операции.",
+      "source": "SRC-INT-004",
+      "pages": "9"
     },
     {
       "id": "ENT-124",
@@ -767,11 +791,17 @@ window.OZON_KB = {
     },
     {
       "id": "ENT-129",
-      "name": "Shipment OMS"
+      "name": "Shipment OMS",
+      "description": "Логическая группа постингов с одинаковым типом доставки, адресом и временем; не физическая тара.",
+      "source": "SRC-INT-001",
+      "pages": "2"
     },
     {
       "id": "ENT-130",
-      "name": "inventory_id"
+      "name": "inventory_id",
+      "description": "Общий идентификатор контейнеров и экземпляров в целевой модели прямого GUT; общий запуск не подтверждён.",
+      "source": "SRC-INT-002",
+      "pages": "7"
     },
     {
       "id": "ENT-131",
@@ -825,7 +855,10 @@ window.OZON_KB = {
     {
       "id": "ENT-139",
       "name": "Постинг",
-      "status": "relation_endpoint"
+      "status": "relation_endpoint",
+      "description": "Отправление, обрабатываемое как единое целое и имеющее собственный статус.",
+      "source": "SRC-INT-001",
+      "pages": "2"
     }
   ],
   "relations": [
@@ -845,55 +878,73 @@ window.OZON_KB = {
       "id": "REL-118",
       "source": "Озон.Хаб",
       "target": "АХ",
-      "type": "настройка топологии"
+      "type": "настройка топологии",
+      "evidence_source": "SRC-INT-003",
+      "pages": "9"
     },
     {
       "id": "REL-119",
       "source": "СУС",
       "target": "Ячейка отгрузки",
-      "type": "направление"
+      "type": "направление",
+      "evidence_source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "REL-120",
       "source": "Ячейка перехода",
       "target": "Аллея",
-      "type": "связь"
+      "type": "связь",
+      "evidence_source": "SRC-INT-003",
+      "pages": "3"
     },
     {
       "id": "REL-121",
       "source": "SON",
       "target": "ЦМН",
-      "type": "назначение"
+      "type": "назначение",
+      "evidence_source": "SRC-INT-002",
+      "pages": "5"
     },
     {
       "id": "REL-122",
       "source": "Pandora",
       "target": "GUT",
-      "type": "мастер-система"
+      "type": "мастер-система",
+      "evidence_source": "SRC-INT-002",
+      "pages": "7"
     },
     {
       "id": "REL-123",
       "source": "returns-godfather",
       "target": "returns-director",
-      "type": "запрос назначения"
+      "type": "запрос назначения",
+      "evidence_source": "SRC-INT-004",
+      "pages": "9"
     },
     {
       "id": "REL-124",
       "source": "returns-director",
       "target": "RDF",
-      "type": "расчёт"
+      "type": "расчёт",
+      "evidence_source": "SRC-INT-004",
+      "pages": "9"
     },
     {
       "id": "REL-125",
       "source": "Shipment OMS",
       "target": "Постинг",
-      "type": "логическая группировка"
+      "type": "логическая группировка",
+      "evidence_source": "SRC-INT-001",
+      "pages": "2"
     },
     {
       "id": "REL-126",
       "source": "Трип-контейнер",
       "target": "Трансфер ТК v2",
-      "type": "перемещение"
+      "type": "перемещение",
+      "evidence_source": "SRC-INT-002",
+      "pages": "5"
     }
   ],
   "procedures": [
