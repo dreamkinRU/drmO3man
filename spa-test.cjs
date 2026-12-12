@@ -27,7 +27,7 @@ const modules=[
 ];
 for(const [id,verify] of modules){await open(id);await page.waitForFunction(k=>{const h=document.querySelector("#practiceHost");return !!h&&(!!h.querySelector(".practiceContent[data-practice=\""+k+"\"]")||!!h.querySelector(".error"))},id);const failure=await page.locator("#practiceHost .error").allTextContents();if(failure.length)throw Error("Module "+id+": "+failure.join(" / ")+"; browser errors: "+errors.join("; "));await verify();await geom();assert.equal(await page.locator("#siteNav").count(),1,"single main nav");assert.equal(await page.locator("iframe").count(),0,"native module")}
 await open("network");await page.locator("#networkSearch").fill("УШК");await page.locator('[data-entity="kb:УШК"]').click();await page.locator("#graphDetail").filter({hasText:"REL-116"}).waitFor();await geom();
-await open("exam");await page.locator("#assessmentResult").waitFor();await geom();
+await open("exam");await page.locator('[data-question="0"][data-answer="1"]').click();await page.getByRole("button",{name:"Проверить ответы"}).click();await page.locator("#assessmentResult").filter({hasText:"Аттестация не пройдена"}).waitFor();await geom();
 await page.goto(base+"interfaces/campus.html#advanced/gut");await page.locator("#gutMode").waitFor();assert.equal(await page.locator("#pageTitle").innerText(),"XLSX / MIX / GUT");
 for(const p of ["interfaces/sus/index.html","interfaces/sus/scan-it.html","interfaces/topology.html","interfaces/flows.html","interfaces/advanced.html","legacy/index.html"]){const r=await page.request.get(base+p);assert.equal(r.status(),200,"legacy "+p)}
 if(errors.length)throw Error(errors.join("\n"));console.log("SPA architecture and modules PASS "+width);await page.close()
