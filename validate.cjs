@@ -35,3 +35,5 @@ for(const [name,mutate,expected] of [
 ]){const copy=JSON.parse(JSON.stringify(d));mutate(copy);assert.throws(()=>validateEvidence(copy),expected,name);}
 console.log('Evidence negative regressions PASS 4/4');
 console.log('Evidence structure PASS; semantic accuracy requires independent review');
+
+for(const p of d.procedures)for(const key of ["conditions","resultCheck","diagnostic"])assert(typeof p[key]==="string"&&p[key].trim(),p.id+" "+key);
