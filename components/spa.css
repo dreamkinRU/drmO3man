@@ -255,3 +255,16 @@ body:has(#dashboardPane) .siteTop{display:none}
 
 /* Expand the same rail; do not offset the overlay by the header twice. */
 body.railOpen .siteSidebar{grid-area:unset;top:var(--drm-header-h);bottom:var(--drm-footer-h);left:0;right:auto}
+
+/* Rail expansion changes width only; reserve identical group and icon geometry. */
+.siteSidebar,body.railOpen .siteSidebar{padding:6px 3px;box-sizing:border-box;scrollbar-width:none}
+.railToggle,body.railOpen .railToggle{margin:0 0 6px calc((var(--drm-rail-w) - 43px)/2)}
+.railToggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.railGroup{grid-template-columns:minmax(0,1fr);gap:4px;padding:4px 0 8px}
+.railGroupTitle,body.railOpen .railGroupTitle{display:block;height:18px;box-sizing:border-box;padding:2px 6px;font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;visibility:hidden}
+body.railOpen .railGroupTitle{visibility:visible}
+.siteNav .navitem,body.railOpen .siteNav .navitem{display:grid;grid-template-columns:calc(var(--drm-rail-w) - 7px) minmax(0,1fr);justify-content:start;align-items:center;gap:4px;padding:0;height:36px;min-height:36px;box-sizing:border-box;text-align:left;overflow:hidden}
+.siteNav .navitem svg{justify-self:center;grid-column:1;grid-row:1}
+.railLabel,body.railOpen .railLabel{display:flex;flex-direction:column;grid-column:2;grid-row:1;min-width:0;visibility:hidden;line-height:1.15;white-space:nowrap;overflow:hidden}
+body.railOpen .railLabel{visibility:visible}.railLabel strong{font-size:11px;font-weight:600}.railLabel small{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+@media(min-width:701px){.siteNav .navitem,body.railOpen .siteNav .navitem{height:40px;min-height:40px}}

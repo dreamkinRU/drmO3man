@@ -37,9 +37,11 @@ await page.locator("#globalSearch").fill("УШК");
 await page.locator("#globalSearchResults .searchResult").first().waitFor();
 await page.locator("#globalSearch").fill("");
 await page.setViewportSize({width,height:480});await geom();
+const railRects=()=>page.locator("#siteNav .navitem svg").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));const beforeRail=await railRects();
 const closedMain=await page.locator(".siteMain").evaluate(e=>e.getBoundingClientRect());
 await page.locator("#menuToggle").click();assert.equal(await page.locator("#menuToggle").getAttribute("aria-expanded"),"true");
 await page.screenshot({path:"reports/ui-visual/rail-"+width+"-expanded.png",animations:"disabled"});
+const afterRail=await railRects();assert.equal(afterRail.length,beforeRail.length);for(let i=0;i<beforeRail.length;i++)for(let j=0;j<4;j++)assert(Math.abs(beforeRail[i][j]-afterRail[i][j])<1,"rail icon geometry changed "+i+" "+j);assert.equal(await page.locator("#siteNav .railLabel small").count(),12);
 const openGeometry=await page.evaluate(()=>({main:document.querySelector(".siteMain").getBoundingClientRect().toJSON(),rail:document.querySelector(".siteSidebar").getBoundingClientRect().toJSON(),footer:document.querySelector(".appFooter").getBoundingClientRect().toJSON()}));
 if(width===400){const hdr=await page.locator(".appHeader").evaluate(e=>e.getBoundingClientRect());assert(Math.abs(openGeometry.rail.top-hdr.bottom)<2,"expanded rail must begin at header edge");assert(Math.abs(openGeometry.rail.left)<1,"expanded rail must remain at left edge")}
 if(width<=700){assert(Math.abs(openGeometry.main.width-closedMain.width)<=2,"mobile expansion must not compress content");assert(openGeometry.rail.right>openGeometry.main.left,"mobile rail overlays content");assert(openGeometry.rail.width>=140,"expanded rail is legible")}
