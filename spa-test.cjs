@@ -67,9 +67,17 @@ const procedures=await page.evaluate(()=>window.OZON_KB.procedures);
 for(const p of procedures){
  await open("trainer");
  const card=page.locator(".kbCard").filter({hasText:p.id+" · "+p.name});
+ const diagnostic=card.locator("details").filter({hasText:"Диагностическая проверка"});
+ await diagnostic.locator("summary").click();
+ const other=procedures.find(x=>x.id!==p.id&&x.conditions!==p.conditions);
+ await diagnostic.getByRole("button",{name:other.conditions,exact:true}).click();
+ await diagnostic.getByText("Неверно. "+p.diagnostic,{exact:true}).waitFor();
+ await diagnostic.getByRole("button",{name:p.conditions,exact:true}).click();
+ await diagnostic.getByText("Верно. Контроль: "+p.resultCheck,{exact:true}).waitFor();
  await card.getByRole("button",{name:"Открыть инструкцию",exact:true}).click();
  await page.locator(".kbInspector:not([hidden])").filter({hasText:p.id}).waitFor();
  assert.equal(await page.locator(".kbInspector ol li").allTextContents().then(x=>JSON.stringify(x)),JSON.stringify(p.steps),"procedure steps "+p.id);
+ for(const key of ["conditions","resultCheck","diagnostic"])await page.locator(".kbInspector").getByText(p[key],{exact:true}).waitFor();
  await page.locator(".kbInspector").getByRole("button",{name:new RegExp(p.source)}).click();
  await page.locator("#kbItems").getByText(p.source,{exact:false}).first().waitFor();
 }
