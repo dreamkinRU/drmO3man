@@ -1,27 +1,26 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="ru" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102640">
-<title>OzonKB · Единая учебная платформа</title>
-<link rel="stylesheet" href="../components/spa.css">
-</head><body>
+<meta name="theme-color" content="#0b1420"><title>drmLThelper · Панель управления</title>
+<link rel="stylesheet" href="../components/spa.css"></head><body>
 <div class="shell">
-<aside class="siteSidebar">
-  <div class="branding"><strong>Ozon<span>KB</span></strong><small>Учебная платформа технолога</small></div>
-  <button type="button" class="menuToggle" id="menuToggle" aria-expanded="false" aria-controls="siteNav">Разделы <span aria-hidden="true">☰</span></button>
-  <nav id="siteNav" class="siteNav" aria-label="Разделы платформы"></nav>
-  <p class="sideNote">Учебные модели без подключения к производственным сервисам Ozon.</p>
-</aside>
+<header class="appHeader">
+  <button type="button" class="brandButton" id="brandHome" aria-label="Открыть панель управления drmLThelper"><strong>drmLT<span>helper</span></strong></button>
+  <nav id="quickNav" class="quickNav" aria-label="Рабочие инструменты"></nav>
+  <button type="button" id="themeToggle" class="headerControl" aria-label="Переключить на светлую тему">☀</button>
+  
+</header>
+<aside class="siteSidebar"><button type="button" id="menuToggle" class="railToggle" aria-label="Развернуть рельсу" aria-controls="siteNav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 5 7 7-7 7m7-14 7 7-7 7"/></svg></button><nav id="siteNav" class="siteNav" aria-label="Боковой рельс"></nav><p class="sideNote">Учебные модели, без подключения к production</p></aside>
 <main class="siteMain">
-  <div class="siteTop"><div><h1 id="pageTitle">OzonKB</h1><p class="meta">База знаний · топология · тренажёры</p></div><div class="status" id="progressSummary">Прогресс</div></div>
+  <div class="siteTop"><div><h1 id="pageTitle">Панель управления</h1><p class="meta" id="sectionSubtitle">База знаний и обучение технологов</p></div><div class="sectionPill" id="currentSectionPill">▦  Главная</div><div class="status" id="progressSummary">Прогресс</div></div>
   <div id="view" aria-live="polite"></div>
-</main></div>
-<script src="../kb-data.js"></script>
-<script src="../data/advanced-graphs.js"></script>
-<script src="../data/flows.js"></script>
-<script src="../data/scenario-models.js"></script>
-<script src="../data/sus-scenarios.js"></script>
-<script src="../components/xlsx-reader.js"></script>
-<script src="../components/progress.js"></script>
-<script src="../components/campus.js"></script>
+</main>
+<footer class="appFooter" id="appFooter" aria-label="Версии загруженных компонентов">
+  <div class="footerCell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><div><span class="footerCaption footerAccessible">Интерфейс</span><strong id="footerUiVersion">UI —</strong><small id="footerUiUpdated">Обновлён: —</small></div></div>
+  <div class="footerCell"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg><div><span class="footerCaption footerAccessible">База знаний</span><strong id="footerKbVersion">KB —</strong><small id="footerKbUpdated">Обновлена: —</small></div></div>
+  <div class="footerCell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M5 10a8 8 0 0 1 14-4l1 5M4 13l1 5a8 8 0 0 0 14-4"/></svg><div><span class="footerCaption footerAccessible">Данные БЗ</span><strong id="footerDataState">Загружены</strong><small id="footerDataUpdated">Обновлены: —</small></div></div>
+  <button type="button" id="footerInfoToggle" class="footerInfoButton" aria-label="Подробности загруженной версии" aria-expanded="false">ⓘ</button>
+  <div id="footerInfoDetail" class="footerInfoDetail" hidden><span id="footerVersion">—</span><span id="footerBuild">—</span><span id="footerTraining">—</span><span id="footerPage">—</span><span id="footerCounts">—</span><span id="footerClock">—</span><span id="footerViewport">—</span><a id="footerGitLink" hidden href="#" target="_blank" rel="noopener noreferrer">Git</a></div>
+</footer></div>
+<script src="../kb-data.js"></script><script src="../data/advanced-graphs.js"></script><script src="../data/flows.js"></script><script src="../data/scenario-models.js"></script><script src="../data/sus-scenarios.js"></script><script src="../components/xlsx-reader.js"></script><script src="../components/progress.js"></script><script src="../components/build-info.js"></script><script src="../components/campus.js"></script>
 </body></html>

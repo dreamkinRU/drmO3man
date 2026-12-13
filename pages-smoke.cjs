@@ -18,15 +18,15 @@ async function main(){const client=await request.newContext({ignoreHTTPSErrors:f
  try{for(const p of pages){const html=await http(client,p,"PAGE");if(!html)continue;for(const m of html.matchAll(/<(?:script|link)\b[^>]*>/gi)){const at=m[0].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i);if(!at||!/\.(?:js|css)(?:[?#]|$)/i.test(at[1]))continue;assets.add(url(new URL(at[1],url(p)).href))}}for(const asset of [...assets].sort())await http(client,asset,"ASSET")}
  finally{await client.dispose()}
  const browser=await chromium.launch();
- try{for(const width of [1280,390]){const p=await browser.newPage({viewport:{width,height:844},serviceWorkers:"block"}),problems=[],t=Date.now();
+ try{for(const width of [1280,400]){const p=await browser.newPage({viewport:{width,height:844},serviceWorkers:"block"}),problems=[],t=Date.now();
  p.on("pageerror",e=>problems.push("uncaught: "+e.message));
  p.on("console",m=>{if(m.type()==="error")problems.push("console: "+m.text())});
  p.on("requestfailed",r=>{if(r.url().startsWith(expectedBase))problems.push("request: "+r.url()+" "+r.failure()?.errorText)});
  p.on("response",r=>{if(r.url().startsWith(expectedBase)&&r.status()>=400)problems.push("HTTP "+r.status()+" "+r.url())});
- try{const target=url("interfaces/campus.html"),resp=await p.goto(target,{waitUntil:"load",timeout:35000}),ok=!!resp&&resp.status()===200&&await p.locator('#siteNav [data-section="network"]').count()===1;
+ try{const target=url("interfaces/campus.html"),resp=await p.goto(target,{waitUntil:"load",timeout:35000}),ok=!!resp&&resp.status()===200&&await p.locator('#quickNav [data-section="network"]').count()===1&&await p.locator("#siteNav button svg").count()===12&&await p.locator("#siteNav .railGroup").count()===3;
  report("CAMPUS "+width,target,ok,{http:resp?.status()||0},t);
  if(ok){
- const section=async id=>{if(width<701&&!(await p.locator("#siteNav").isVisible()))await p.locator("#menuToggle").click();await p.locator('#siteNav [data-section="'+id+'"]').click()};
+ const section=async id=>{if(id==="advanced"){await p.locator("#brandHome").click();await p.locator('#siteNav [data-section="home"]').click();await p.getByRole("button",{name:"XLSX / MIX / GUT",exact:true}).click();return}const target=p.locator('#siteNav [data-section="'+id+'"],#quickNav [data-section="'+id+'"]');if(await target.count()!==1)throw Error("Non-unique route "+id);await target.click()};
  for(const [id,rel] of Object.entries(sections)){const begin=Date.now(),old=problems.length,expected=url(rel);
  try{await section(id);const area=p.locator('#practiceHost .practiceContent[data-practice="'+id+'"]');await area.waitFor({state:"visible",timeout:20000});
  const stats=await area.evaluate(e=>({text:e.innerText.length,chars:e.outerHTML.length,iframes:document.querySelectorAll("iframe").length,overflow:document.documentElement.scrollWidth-window.innerWidth}));

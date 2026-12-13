@@ -1,0 +1,89 @@
+name: Publish drmLThelper release candidate to Pages
+on:
+  push:
+    branches:
+      - feature/technologist-guide-sticky-shell-20261212
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: drmlthelper-pages-release
+  cancel-in-progress: false
+jobs:
+  verify-and-package:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-pages]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 xlsx@0.18.5
+      - run: npx playwright install --with-deps chromium
+      - name: Validate KB
+        run: node validate.cjs
+      - name: Verify checkout provenance
+        run: node tools/generate-build-info.cjs
+      - name: Check responsive SPA and capture screenshots
+        run: node spa-test.cjs
+      - name: Verify screenshots and release manifest
+        run: node tools/verify-preview-evidence.cjs
+      - name: Prepare isolated static root
+        run: |
+          mkdir -p _site
+          cp index.html kb-data.js README.md _site/
+          cp -R interfaces components data legacy _site/
+          test -s _site/index.html
+          test -s _site/interfaces/campus.html
+          test -s _site/components/build-info.js
+          grep -F "${GITHUB_SHA}" _site/components/build-info.js
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+  deploy:
+    needs: verify-and-package
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated branch without merging into main
+        id: deployment
+        uses: actions/deploy-pages@v4
+  live-verification:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm live Pages served this exact commit
+        run: |
+          ok=0
+          for n in {1..18}; do
+            if curl -fsSL --max-time 20 "https://dreamkinru.github.io/drmO3man/components/build-info.js?sha=${GITHUB_SHA}" | grep -Fq "${GITHUB_SHA}"; then
+              ok=1; break
+            fi
+            sleep 5
+          done
+          test "$ok" = 1 || { echo "Live website does not serve this SHA"; exit 1; }
+          echo "PAGES LIVE SHA PASS ${GITHUB_SHA}"
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify live navigation and asset content
+        run: node pages-smoke.cjs
+      - name: Upload live HTTPS report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drmlthelper-live-pages-evidence
+          if-no-files-found: warn
+          path: reports/pages-smoke.json

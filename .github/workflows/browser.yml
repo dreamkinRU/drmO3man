@@ -7,21 +7,56 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1 xlsx@0.18.5
       - run: npx playwright install --with-deps chromium
+      - name: Materialize verified checkout provenance
+        run: node tools/generate-build-info.cjs
+      - name: Reject mismatched checkout SHA
+        run: |
+          if GITHUB_SHA=0000000000000000000000000000000000000000 node tools/generate-build-info.cjs; then
+            echo "Invalid SHA accepted"; exit 1
+          fi
       - run: node browser-test.cjs
-
       - run: node scan-it-test.cjs
-
       - run: node sus-scenarios-test.cjs
-
       - run: node topology-labs-test.cjs
-
       - run: node flows-test.cjs
       - run: node advanced-test.cjs
       - run: node scenario-test.cjs
       - run: node training-test.cjs
       - run: node spa-test.cjs
+      - name: Verify screenshot sizes, theme differences, and SHA provenance
+        run: node tools/verify-preview-evidence.cjs
+      - name: Verify complete preview evidence
+        run: |
+          for width in 1440 400; do
+            for theme in dark light; do
+              test -s "reports/ui-visual/dashboard-${width}-${theme}.png" || exit 1
+            done
+          done
+          test -s reports/ui-visual/rail-400-expanded.png
+          test -s reports/preview-manifest.json
+          test -s components/build-info.js
+          test -s interfaces/campus.html
+      - name: Save real Chromium screenshots and local preview bundle (NOT deployed Pages)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drmlthelper-preview
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            reports/ui-visual/
+            reports/preview-manifest.json
+            index.html
+            interfaces/
+            components/
+            data/
+            kb-data.js
+            legacy/
+            README.md

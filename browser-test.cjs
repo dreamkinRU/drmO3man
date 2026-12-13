@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
-(async()=>{const browser=await chromium.launch({headless:true});try{for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+(async()=>{const browser=await chromium.launch({headless:true});try{for(const viewport of [{width:1280,height:800},{width:400,height:890}]){
 const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(pathToFileURL(process.cwd()+'/legacy/index.html').href);
 await page.getByRole('heading',{name:'Навигатор логистического технолога'}).waitFor();
